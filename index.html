@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9edf1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="간사이 가이드">
+<link rel="manifest" href="manifest.webmanifest">
+<title>간사이 3박4일 가이드</title>
+<meta name="claude:search" content="오사카·나라·교토·고베 3박 4일 역사 탐방을 위한 모바일 여행 가이드입니다. 일정표, 탐방지별 역사 설명과 사진, 장면별로 말해 주는 가이드 투어, 비상 연락처, 일본어 문장 보여주기, 준비물 체크리스트가 있습니다. 어두운 투어 화면과 회청색 종이 느낌의 카드로 구성된 여행 안내서 앱입니다.">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{
+  --paper:#e9edf1; --card:#ffffff; --ink:#1d2433; --sub:#566074; --line:#cfd6df;
+  --red:#b3261e; --red-soft:#f3dcd7; --blue:#23406b;
+  --serif:"AppleMyungjo","Noto Serif KR","Nanum Myeongjo",serif;
+  --sans:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;scroll-padding-bottom:88px}
+button,a{touch-action:manipulation}
+figure img{height:auto}
+#sheet,#big,#tour .say,#tour .tv,#tour .lv{overscroll-behavior:contain}
+h1,h2,h3,h4{text-wrap:balance}
+p,figcaption{text-wrap:pretty}
+#tCount,ol.tl .t{font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);
+  padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{padding:calc(18px + env(safe-area-inset-top)) 20px 14px;border-bottom:1px solid var(--line)}
+header small{color:var(--sub);font-size:13px;letter-spacing:.02em}
+header h1{margin:2px 0 0;font:700 22px/1.3 var(--serif)}
+main{max-width:640px;margin:0 auto;padding:16px 16px 8px}
+section{display:none}section.on{display:block}
+h2{font:700 19px/1.3 var(--serif);margin:22px 0 10px}
+h2:first-child{margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.muted{color:var(--sub);font-size:14px}
+
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;min-height:56px;border:0;background:none;font:600 13px var(--sans);color:var(--sub);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{color:var(--red)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* day tabs */
+.days{display:flex;gap:8px;margin-bottom:14px}
+.days button{flex:1;min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:10px;
+  font:600 14px/1.2 var(--sans);color:var(--ink);cursor:pointer}
+.days button b{display:block;font:700 17px var(--serif)}
+.days button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dayhead{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.seal{width:58px;height:58px;flex:none;background:var(--red);color:#fff;border-radius:6px;transform:rotate(-4deg);
+  display:grid;place-content:center;text-align:center;font:700 12px/1 var(--serif)}
+.seal b{display:block;font-size:26px;margin-top:3px}
+.dayhead h2{margin:0}
+.dayhead p{margin:0}
+.hotel{display:inline-block;margin:8px 0 0;font-size:14px;color:var(--blue);font-weight:600}
+.meals{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.meals span{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:var(--card)}
+
+/* timeline */
+ol.tl{list-style:none;margin:14px 0 0;padding:0 0 0 22px;border-left:2px solid var(--line)}
+ol.tl li{position:relative;padding:0 0 18px 6px}
+ol.tl li::before{content:"";position:absolute;left:-29px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--sub)}
+ol.tl li.spot::before{background:var(--red);border-color:var(--red)}
+ol.tl .t{font-size:13px;color:var(--red);font-weight:700}
+ol.tl .n{font-weight:700;font-size:17px}
+ol.tl .ja{font:15px var(--sans);color:var(--blue);margin-left:6px}
+ol.tl .d{font-size:14px;color:var(--sub);margin-top:1px}
+.show{margin-top:6px;min-height:40px;padding:0 12px;border:1px solid var(--blue);color:var(--blue);background:none;border-radius:8px;font:600 14px var(--sans);cursor:pointer}
+
+/* contacts */
+.contact{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.contact:first-of-type{border-top:0}
+.contact .who{font-weight:700}
+.contact .num{font-size:14px;color:var(--sub)}
+a.call{flex:none;min-width:84px;min-height:48px;display:grid;place-content:center;background:var(--red);color:#fff;
+  text-decoration:none;border-radius:10px;font-weight:700}
+.sos{border-color:var(--red);background:var(--red-soft)}
+
+/* phrases */
+.ph{width:100%;text-align:left;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:12px 16px;margin:0 0 8px;min-height:64px;cursor:pointer;font-family:var(--sans);color:var(--ink)}
+.ph .ko{font-weight:700}
+.ph .ro{font-size:14px;color:var(--sub)}
+.ph .jp{font-size:15px;color:var(--blue)}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.nums div{background:var(--card);border:1px solid var(--line);border-radius:8px;text-align:center;padding:6px 0;font-size:13px}
+.nums b{display:block;font:700 20px var(--serif)}
+
+/* checklist */
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);min-height:48px;cursor:pointer}
+.chk:first-of-type{border-top:0}
+.chk input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--red);flex:none}
+.chk b{display:block}
+.chk span{font-size:14px;color:var(--sub)}
+.chk input:checked + div{opacity:.5;text-decoration:line-through}
+.prog{font-size:14px;color:var(--sub);margin:-4px 0 10px}
+.warn{color:var(--red);font-weight:700}
+
+/* info */
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 10px}
+summary{padding:14px 16px;font-weight:700;min-height:48px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--sub);font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+details ul{margin:0;padding:0 16px 14px 34px;font-size:15px}
+details li{margin:4px 0}
+details p{margin:0;padding:0 16px 14px;font-size:15px}
+dl{margin:0;display:grid;grid-template-columns:72px 1fr;gap:6px 12px;font-size:15px}
+dt{color:var(--sub)}dd{margin:0}
+
+/* big screen */
+#big{position:fixed;inset:0;background:#fff;color:#000;z-index:20;display:none;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px;text-align:center}
+#big.on{display:flex}
+#big .jp{font:700 clamp(40px,22vw,120px)/1.3 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+#big .ko{font-size:16px;color:#555;margin-top:18px}
+#big button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;min-height:48px;padding:0 18px;
+  border:2px solid #000;background:#fff;border-radius:10px;font:700 16px var(--sans)}
+#off{font-size:12px;color:var(--sub);padding:6px 20px 0}
+/* tour */
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:1}}
+@keyframes grow{to{transform:scaleY(1)}}
+@keyframes growx{to{transform:scaleX(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pulse{0%{transform:scale(1);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12)}}
+#tour{position:fixed;inset:0;background:#10151f;color:#fff;z-index:17;display:none;flex-direction:column}
+#tour.on{display:flex}
+#tour{align-items:center}
+#tour>*{width:100%;max-width:640px}
+#tour>.prog,#tour>.stage{width:calc(100% - 24px)}
+#tour>.ctl{border-radius:14px 14px 0 0}
+#tour .stage{margin-left:0;margin-right:0}
+#tour .prog{margin-left:0;margin-right:0}
+#tour .tb{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 6px}
+#tour .tb b{flex:1;font:700 16px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tour .cnt{font-size:13px;color:#aab3c5}
+#tour .tb button{min-height:48px;min-width:64px;padding:0 14px;border-radius:10px;border:1px solid #ffffff55;background:none;color:#fff;font:600 14px var(--sans);cursor:pointer}
+#tour .prog{height:3px;background:#ffffff22;margin:0 12px}
+#tour .prog i{display:block;height:100%;width:100%;background:#e0574d;transform:scaleX(0);transform-origin:0 50%;transition:transform .4s}
+#tour .stage{flex:none;height:38vh;min-height:190px;max-height:340px;margin:10px 12px 0;border-radius:12px;background:#1a2233;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#tour .kb{position:absolute;inset:0;overflow:hidden}
+#tour .kb img{width:100%;height:100%;object-fit:cover;animation:kb 16s ease-out forwards}
+#tour .kb .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 6px;font-size:11px;color:#fff;background:linear-gradient(transparent,#000a)}
+#tour .big{text-align:center;padding:0 14px}
+#tour .big b{display:block;font:700 clamp(38px,13vw,64px)/1.1 var(--serif);color:#f2b2ac;animation:up .7s both}
+#tour .big span{word-break:keep-all;display:block;margin-top:8px;font-size:15px;color:#dbe1ee;animation:up .7s .5s both}
+#tour .q{padding:18px;text-align:center}
+#tour .q span{word-break:keep-all;font:600 clamp(18px,5.4vw,24px)/1.55 var(--serif);animation:up .8s both;display:block}
+#tour .q small{font:500 15px var(--sans);color:#aab3c5}
+#tour .tv{list-style:none;margin:0;padding:12px 18px 12px 30px;width:100%;max-height:100%;overflow:auto;position:relative}
+#tour .tv::before{content:"";position:absolute;left:21px;top:18px;bottom:18px;width:2px;background:#ffffff33}
+#tour .tv li{position:relative;padding:0 0 10px 12px;animation:up .6s both}
+#tour .tv li::before{content:"";position:absolute;left:-14px;top:7px;width:9px;height:9px;border-radius:50%;background:#e0574d}
+#tour .tv b{display:block;font:700 15px var(--sans);color:#f2b2ac}
+#tour .tv span{font-size:14px;color:#dbe1ee}
+#tour .lv{list-style:none;margin:0;padding:12px 18px;width:100%;max-height:100%;overflow:auto}
+#tour .lv li{word-break:keep-all;padding:7px 0 7px 22px;position:relative;font-size:15px;line-height:1.5;animation:up .6s both}
+#tour .lv li::before{content:"";position:absolute;left:2px;top:14px;width:8px;height:8px;border-radius:2px;background:#e0574d}
+#tour .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;width:100%}
+#tour .two div{background:#ffffff14;border-radius:10px;padding:12px;animation:up .7s both}
+#tour .two b{display:block;font:700 14px var(--sans);color:#f2b2ac;margin-bottom:6px}
+#tour .two span{font-size:14px;line-height:1.5;color:#e7ebf4}
+#tour .say{flex:1;overflow-y:auto;padding:12px 18px}
+#tour .say .ttl{color:#f2b2ac;font:700 13px var(--sans);letter-spacing:.03em}
+#tour .say p{word-break:keep-all;overflow-wrap:break-word;font-size:17px;line-height:1.8;margin:8px 0;animation:up .7s both}
+#tour .ctl{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#141b2b;border-top:1px solid #ffffff1a}
+#tour .ctl button{min-height:54px;border-radius:12px;border:1px solid #ffffff44;background:none;color:#fff;font:700 15px var(--sans);cursor:pointer;padding:0 14px}
+#tour .ctl button.pri{flex:1;background:#e0574d;border-color:#e0574d}
+#tour .ctl button:disabled{opacity:.35}
+#tour .ctl #tTts[aria-pressed=true]{background:#ffffff22;border-color:#fff}
+.fd{opacity:0;animation:fade .6s forwards}
+.gr{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:grow .7s forwards}
+.sx{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);animation:growx .6s forwards}
+.draw{stroke-dasharray:300;stroke-dashoffset:300;animation:draw 1.8s .4s forwards}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.4s infinite}
+@media(prefers-reduced-motion:reduce){#tour *{animation:none!important}#tour .fd{opacity:1!important}#tour .gr,#tour .sx{transform:none!important}#tour .draw{stroke-dashoffset:0!important}}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cta{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:14px 0 6px;padding:10px 18px;border:0;border-radius:12px;background:var(--red);color:#fff;font:700 17px/1.25 var(--sans);text-align:left;cursor:pointer;transition:transform .12s}
+.cta:active{transform:scale(.98)}
+.cta svg{width:28px;height:28px;flex:none;fill:#fff}
+.cta small{display:block;margin-top:2px;font:500 13px var(--sans);color:#fbe3df}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts .show{margin:0;min-height:48px}
+.acts .show.tour{grid-column:1/-1;min-height:52px;font-size:15px}
+.show:active{transform:scale(.97)}
+.show.solid{background:var(--blue);color:#fff}
+/* sites */
+.city{font:700 13px var(--sans);color:var(--red);letter-spacing:.04em;margin:20px 0 8px}
+.site{width:100%;text-align:left;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:12px 16px;margin:0 0 8px;min-height:64px;cursor:pointer;font-family:var(--sans);color:var(--ink)}
+.site b{font-size:17px}.site .ja{color:var(--blue);margin-left:6px;font-size:15px}
+.site p{margin:2px 0 0;font-size:14px;color:var(--sub)}
+.site .day{font-size:12px;color:var(--red);font-weight:700}
+.flow li{margin:6px 0}
+.tlist{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;font-size:15px;margin:0}
+.tlist dt{font-weight:700;color:var(--red);font-size:14px}
+/* sheet */
+#sheet{position:fixed;inset:0;background:var(--paper);z-index:15;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#sheet.on{display:block}
+#sheet .bar{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;justify-content:space-between;align-items:center;z-index:1}
+#sheet .bar span{font-size:13px;color:var(--sub)}
+#sheet .bar button{min-height:48px;min-width:72px;padding:0 16px;border:1px solid var(--ink);background:var(--card);border-radius:10px;font:700 15px var(--sans);color:var(--ink);cursor:pointer}
+#sheetBody{max-width:640px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+#sheetBody h2{margin:6px 0 6px;font-size:26px}
+#sheetBody h2 .ja{display:block;font:500 17px var(--sans);color:var(--blue);margin-top:2px}
+#sheetBody h3{font:700 17px var(--serif);margin:24px 0 8px;padding-top:6px;border-top:2px solid var(--ink)}
+.lead{font-size:17px;line-height:1.6;margin:0 0 14px}
+.sh-city{font-size:13px;color:var(--red);font-weight:700}
+.facts{display:grid;grid-template-columns:84px 1fr;gap:8px 12px;font-size:15px;margin:0}
+.facts dt{color:var(--sub)}
+.hist{font-size:16px;line-height:1.8;margin:0 0 14px}
+#sheetBody ul{padding-left:20px;margin:0}#sheetBody li{margin:6px 0}
+.q{border-color:var(--blue);font-weight:600}
+#sheetBody h4{font:700 16px var(--sans);margin:16px 0 4px;color:var(--blue)}
+.terms{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:15px;margin:0}
+.terms dt{font-weight:700}.terms dd{margin:0;color:var(--sub)}
+figure img{width:100%;height:auto;display:block;border-radius:6px;background:var(--line);min-height:120px;object-fit:cover;max-height:420px}
+.credit{font-size:13px;color:var(--sub);margin:0 0 6px}
+figure{margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.script{border-left:4px solid var(--red)}
+.script p{margin:0 0 10px;font-size:16px;line-height:1.85}
+.script p:last-child{margin:0}
+details.qa summary{font-size:15px;padding:12px 14px;min-height:48px}
+details.qa p{font-size:15px;line-height:1.75}
+.tlist small{font-weight:400;color:var(--sub)}
+.basic h4{font:700 15px var(--sans);margin:12px 0 4px}
+.basic ul{padding-left:20px;margin:0 0 8px}.basic li{margin:5px 0}.basic p.hist{padding:0}
+@media(prefers-reduced-motion:no-preference){section.on{animation:in .18s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header>
+  <small>2026.12.28(월) – 12.31(목) · 12명 · 강원대 알타시아 해외역사탐방 3기</small>
+  <h1>간사이 3박4일 가이드</h1>
+</header>
+<div id="off"></div>
+<main>
+
+<!-- 일정 -->
+<section id="s-plan" class="on">
+  <div class="days" role="tablist" id="dayTabs"></div>
+  <div id="dayView"></div>
+  <p class="muted">※ 일정은 항공 및 현지 사정에 따라 변경될 수 있습니다.</p>
+</section>
+
+<!-- 탐방지 -->
+<section id="s-sites">
+  <h2>탐방지 역사 노트</h2>
+  <p class="muted">이번 탐방은 ‘일본 고대 불교 → 임진왜란 → 근대 개항과 식민지기 → 상인의 도시’로 읽으면 이어집니다. 장소를 누르면 역사·볼거리·주의점이 열립니다.</p>
+  <h2>먼저 읽기 — 배경지식</h2>
+  <div id="basics"></div>
+  <h2>장소별 노트</h2>
+  <div id="siteList"></div>
+  <h2>한눈에 보는 연표</h2>
+  <div class="card"><dl class="tlist" id="tlist"></dl></div>
+  <p class="muted">주요 연도와 수치는 웹 자료로 대조했고, 자료마다 다르거나 확인하지 못한 항목은 각 장소 맨 아래 ※ 표시에 적어 두었습니다. 현장 안내문과 가이드 설명으로 한 번 더 확인하세요.</p>
+</section>
+
+<!-- 연락 -->
+<section id="s-sos">
+  <h2>비상연락망</h2>
+  <div class="card sos">
+    <b>문제가 생기면 혼자 해결하지 말고, 가장 먼저 선생님께 알립니다.</b>
+  </div>
+  <div class="card" id="contacts"></div>
+  <h2>길을 잃었을 때</h2>
+  <p class="muted">아래 문장을 눌러 크게 띄워 현지인에게 보여 주세요.</p>
+  <div id="emerg"></div>
+</section>
+
+<!-- 말하기 -->
+<section id="s-talk">
+  <h2>유용한 현지어</h2>
+  <p class="muted">누르면 일본어가 크게 뜹니다. 상대에게 화면을 보여 주세요.</p>
+  <div id="phrases"></div>
+  <h2>숫자</h2>
+  <div class="nums" id="nums"></div>
+  <h2>호칭</h2>
+  <div class="card"><dl id="pron"></dl></div>
+  <h2>번역 앱 쓰기</h2>
+  <div class="card">
+    <p style="margin:0 0 6px">Google 번역 / Papago는 <b>출발 전에 설치</b>하고, 일본어 언어팩을 받아 두면 오프라인에서도 일부 동작합니다.</p>
+    <p class="muted" style="margin:0">카메라 번역은 메뉴판·표지판에, 번역이 안 될 땐 짧은 문장으로 말하세요.</p>
+  </div>
+</section>
+
+<!-- 준비 -->
+<section id="s-prep">
+  <h2>준비물 체크</h2>
+  <div class="prog" id="prog"></div>
+  <div class="card" id="checks"></div>
+  <h2>날씨·옷차림</h2>
+  <div class="card">
+    <p style="margin:0">아침 최저 <b>2~5°C</b>, 낮 최고 <b>10~11°C</b>. 고베 하버랜드는 바닷바람이 셉니다.</p>
+    <p class="muted" style="margin:6px 0 0">코트·패딩 안에 내복·니트 겹쳐 입기, 목도리·장갑, 오래 걸으니 편한 운동화. 출발 직전 현지 예보를 다시 확인하세요.</p>
+  </div>
+</section>
+
+<!-- 정보 -->
+<section id="s-info">
+  <h2>알아둘 것</h2>
+  <details open><summary>면세·세관</summary><ul>
+    <li>구매일로부터 <b>90일 이내</b> 출국 시 세관에서 반출 확인을 받으면 환급됩니다.</li>
+    <li>같은 매장, 같은 날 세전 합계 <b>5,000엔 이상</b>이어야 합니다.</li>
+    <li>면세품은 위탁하기 <b>전에</b> 세관 반출 확인 절차를 진행합니다.</li>
+    <li>미화 1만 달러 초과 / 100만 엔 상당 초과는 신고 대상입니다.</li>
+    <li>생과일·육포·소시지 등 농축산물은 가져오지 마세요.</li>
+  </ul></details>
+  <details><summary>전압·충전</summary><ul>
+    <li>일본은 100V, <b>A형 플러그</b>입니다.</li>
+    <li>100~240V 지원 제품은 어댑터만 있으면 됩니다.</li>
+    <li>220V 전용 드라이어·고데기는 어댑터만으로 쓸 수 없습니다.</li>
+    <li>보조배터리는 기내 휴대만 가능합니다. 비행 중 충전은 하지 마세요.</li>
+  </ul></details>
+  <details><summary>탐방 안전수칙</summary><ul>
+    <li><b>버스</b> 내릴 때 항상 주위를 살피고, 안전벨트를 매고, 창밖으로 손·머리를 내밀지 않기</li>
+    <li><b>비행기</b> 안전벨트, 승무원 지시 따르기, 구명조끼 위치 확인</li>
+    <li><b>숙소</b> 무단 이탈 금지, 음주·흡연·도박 금지, 취침시간 지키기</li>
+    <li><b>현지</b> 혼자 행동 금지, 횡단보도도 좌우 확인, 이어폰 끼고 이동 금지, 낯선 사람 따라가지 않기</li>
+    <li>물건을 잃어버리면 즉시 선생님께 연락</li>
+  </ul></details>
+  <details><summary>일본 간단 정보</summary>
+    <div style="padding:0 16px 14px"><dl>
+      <dt>수도</dt><dd>도쿄</dd>
+      <dt>인구</dt><dd>약 1억 2,243만 명</dd>
+      <dt>언어</dt><dd>일본어</dd>
+      <dt>기후</dt><dd>간사이는 겨울 아침저녁이 쌀쌀함</dd>
+      <dt>종교</dt><dd>신도·불교·기독교 등. 신사는 신도의 의례, 사찰은 불교의 의례·수행 장소</dd>
+      <dt>정치</dt><dd>입헌군주제·의원내각제</dd>
+    </dl></div>
+  </details>
+  <details><summary>오사카 소개</summary><p>
+    에도 시대에 전국의 쌀과 물자가 모이는 상업·물류 중심지로 '천하의 부엌'이라 불렸습니다. 이번에는 오사카성 공원, 도톤보리, 신사이바시, 신세카이를 방문합니다. 성곽과 도시의 역사, 상업 거리와 생활문화를 볼 수 있습니다.
+  </p></details>
+  <details><summary>사진 출처·라이선스</summary><div style="padding:0 16px 14px" id="credits"></div></details>
+  <details><summary>숙소·항공</summary><ul>
+    <li>호텔: <b>칸데오 호텔 오사카 난바</b> (4성급) · 2~3일차도 동일</li>
+    <li>가는 편 LJ329 인천 12:00 → 간사이 13:50</li>
+    <li>오는 편 LJ330 간사이 14:50 → 인천 16:50</li>
+    <li>12/28 공항 중식 1인 15,000원 / 12/31 공항 중식 2,000엔 지급</li>
+  </ul></details>
+</section>
+</main>
+
+<div id="big" role="dialog" aria-modal="true" aria-label="현지인에게 보여주기">
+  <button id="bigClose">닫기</button>
+  <div class="jp" id="bigJp"></div>
+  <div class="ko" id="bigKo"></div>
+</div>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-label="탐방지 상세">
+  <div class="bar"><span id="sheetTitle"></span><button id="sheetClose">닫기</button></div>
+  <div id="sheetBody"></div>
+</div>
+
+<div id="tour" role="dialog" aria-modal="true" aria-label="가이드 투어">
+  <div class="tb"><b id="tTitle"></b><span class="cnt" id="tCount"></span><button id="tClose">닫기</button></div>
+  <div class="prog"><i id="tBar"></i></div>
+  <div class="stage" id="tStage"></div>
+  <div class="say" id="tSay" aria-live="polite"></div>
+  <div class="ctl"><button id="tPrev">이전</button><button id="tTts" aria-pressed="false">읽어주기 꺼짐</button><button id="tNext" class="pri">다음</button></div>
+</div>
+
+<nav id="nav" role="tablist"></nav>
+
+<script src="photos-data.js"></script>
+<script>
+const DAYS=[
+ {n:1,date:"12/28 월",title:"출발 · 나라",area:"인천 → 간사이 → 나라 → 오사카",hotel:"칸데오 호텔 오사카 난바",meals:["조 불포함","중 공항식","석 현지식"],
+  steps:[
+   {t:"09:00",n:"인천공항 제2터미널 도착",d:"J카운터 안쪽에서 가이드와 수속"},
+   {n:"공항 중식",d:"1인 15,000원 지급"},
+   {t:"12:00",n:"LJ329 간사이행 탑승",d:"약 2시간 소요"},
+   {t:"13:50",n:"간사이공항 도착",d:"전용차량(마이크로버스) 탑승 후 나라로 이동"},
+   {n:"동대사",ja:"東大寺",d:"나라 시대 불교 문화의 정점, 세계 최대 목조 사찰",spot:1},
+   {n:"나라공원",ja:"奈良公園",d:"역사와 자연이 공존하는 사슴 서식지",spot:1},
+   {n:"오사카로 이동 → 호텔 휴식",d:"석식은 현지식"}]},
+ {n:2,date:"12/29 화",title:"교토 탐방",area:"오사카 → 교토 → 오사카",hotel:"칸데오 호텔 오사카 난바 (연박)",meals:["조 호텔식","중 현지식","석 현지식"],
+  steps:[
+   {n:"호텔 조식 후 교토로 이동",d:"전용버스 종일"},
+   {n:"청수사",ja:"清水寺",d:"도요토미 히데요시의 아들을 기리는 사찰 터",spot:1},
+   {n:"산넨자카 · 니넨자카",ja:"三年坂・二年坂",d:"기요미즈데라로 향하는 교토 전통 거리",spot:1},
+   {n:"귀무덤",ja:"耳塚",d:"임진왜란 당시 희생된 조선인의 넋을 기리는 무덤",spot:1},
+   {n:"도시샤대학",ja:"同志社大学",d:"윤동주, 정지용 시인의 문학적 흔적이 남은 공간",spot:1},
+   {n:"오사카로 이동",d:""},
+   {n:"츠텐카쿠 (외관)",ja:"通天閣",d:"오사카의 옛 향수가 머무는 하늘 등대",spot:1},
+   {n:"신세카이",ja:"新世界",d:"화려한 간판 속에 피어나는 서민의 정",spot:1},
+   {n:"호텔로 이동 및 휴식",d:""}]},
+ {n:3,date:"12/30 수",title:"고베 · 오사카",area:"오사카 → 고베 → 오사카",hotel:"칸데오 호텔 오사카 난바 (연박)",meals:["조 호텔식","중 현지식","석 현지식"],
+  steps:[
+   {n:"호텔 조식 후 고베로 이동",d:"전용버스 종일"},
+   {n:"기타노이진칸",ja:"北野異人館",d:"서양의 정취를 품은 고베의 보석",spot:1},
+   {n:"하버랜드",ja:"ハーバーランド",d:"바다와 쇼핑이 만나는 활기찬 쉼터. 바닷바람 주의",spot:1},
+   {n:"모자이크",ja:"モザイク",d:"바다를 향해 열린 낭만의 복합문화공간",spot:1},
+   {n:"난킨마치",ja:"南京町",d:"요코하마, 나가사키와 함께 일본 3대 차이나타운",spot:1},
+   {n:"오사카로 이동",d:""},
+   {n:"도톤보리",ja:"道頓堀",d:"에도 시대부터 상업 중심지였던 번화가",spot:1},
+   {n:"신사이바시",ja:"心斎橋",d:"오사카 상인 정신이 깃든 쇼핑 아케이드",spot:1},
+   {n:"호텔로 이동 및 휴식",d:""}]},
+ {n:4,date:"12/31 목",title:"귀국",area:"오사카 → 인천",hotel:"",meals:["조 호텔식","중 공항식","석 불포함"],
+  steps:[
+   {n:"호텔 조식 후 체크아웃",d:"짐 챙기기, 여권 확인"},
+   {n:"오사카성 (외부)",ja:"大阪城",d:"도요토미 히데요시 시대의 상징적 유적지",spot:1},
+   {n:"공항으로 이동 · 공항 중식",d:"1인 2,000엔 지급. 면세품은 위탁 전 세관 확인"},
+   {t:"14:50",n:"LJ330 인천행 탑승"},
+   {t:"16:50",n:"인천공항 제2터미널 도착",d:"짐 찾기 후 탐방 종료 (개별 해산)"}]}
+];
+const CONTACTS=[
+ ["가이드","","번호는 배부된 안내문 참고"],
+ ["인솔 선생님 1","","번호는 배부된 안내문 참고"],
+ ["인솔 선생님 2","","번호는 배부된 안내문 참고"],
+ ["여행사 담당자","","번호는 배부된 안내문 참고"],
+ ["주오사카 대한민국 총영사관 (근무시간)","+81642562345","+81-6-4256-2345"],
+ ["총영사관 긴급 (근무시간 외)","+819030500746","+81-90-3050-0746"],
+ ["외교부 영사콜센터 24시간","+82232100404","+82-2-3210-0404"]];
+const PHRASES=[
+ ["안녕하세요","곤니치와","こんにちは"],["감사합니다","아리가토 고자이마스","ありがとうございます"],
+ ["죄송합니다 / 실례합니다","스미마셍","すみません"],["괜찮습니다","다이죠부데스","大丈夫です"],
+ ["이것 주세요","코레오 쿠다사이","これをください"],["얼마예요?","이쿠라데스카","いくらですか？"],
+ ["화장실은 어디예요?","토이레와 도코데스카","トイレはどこですか？"],["잘 모르겠습니다","와카리마셍","わかりません"],
+ ["도와주세요","타스케테 쿠다사이","助けてください"],["선생님께 전화해 주세요","센세이니 덴와시테 쿠다사이","先生に電話してください"]];
+const EMERG=[
+ ["저는 한국에서 온 학생입니다. 선생님께 연락할 수 있도록 도와주세요.","私は韓国から来た学生です。先生に連絡できるように助けてください。"],
+ ["저는 칸데오 호텔 오사카 난바에 머물고 있습니다.","私はカンデオホテル大阪難波に宿泊しています。"],
+ ["길을 잃었습니다. 호텔로 갈 수 있도록 도와주세요.","道に迷ってしまいました。ホテルへの行き方を教えていただけますか？"]];
+const NUMS=[["1","이치"],["2","니"],["3","산"],["4","시"],["5","고"],["6","로쿠"],["7","시치·나나"],["8","하치"],["9","큐·쿠"],["10","쥬"]];
+const PRON=[["나","와타시"],["너","아나타"],["우리","와레와레"],["친구","도모다찌"],["이것","코레"],["저것","아레"],["그것","소레"],["소녀","쇼-죠"],["소년","쇼-넨"]];
+const CHECK=[
+ ["여권","출국 전 반드시 확인. 여행 중 직접 소지하고 분실 주의"],
+ ["여권용 사진","분실 대비 최근 촬영본. 재발급 절차에 도움"],
+ ["일본 엔화 현금","달러나 원화는 일반 상점에서 통용되지 않음. 100엔 ≈ 833원(12/15 기준)"],
+ ["위탁 수하물 15kg 이내","보조배터리·여분 리튬배터리·전자담배는 위탁 불가",1],
+ ["기내 손가방 1개","10kg 이하, 세 변 합 115cm 이하. 여권·지갑·항공권·귀중품 보관"],
+ ["보조배터리 (기내 휴대)","단자를 보호. 선반에 넣거나 기내에서 충전 금지",1],
+ ["카메라 · 휴대폰 충전기","A형 플러그 어댑터 (100V)"],
+ ["상비약 · 처방전","액체 의약품은 필요량과 증빙서류 지참"],
+ ["액체류 100mL 이하","기내 반입 용기당 100mL 이하, 1인 1L 투명 지퍼백 1개"],
+ ["세면도구","호텔에 기본 세면용품·헤어드라이어 있음. 칫솔·면도기·샤워타월은 개인 준비"],
+ ["소책자 · 필기도구","비상연락처를 적어 두기"],
+ ["우산 / 우비","현지 강수 예보 확인"],
+ ["로밍 · eSIM","출국 전 신청, 단말기 호환 확인"],
+ ["번역 앱 + 일본어 언어팩","Google 번역 / Papago, 미리 설치"],
+ ["방한 옷차림","코트·패딩, 내복·니트, 목도리·장갑, 편한 운동화"],
+ ["이 가이드 홈 화면에 추가","오프라인에서도 열리는지 비행기 모드로 확인"]];
+
+const SITES=[
+{ja:"東大寺",name:"동대사",city:"나라",
+ lead:"한반도·당과 교류하던 8세기 일본이 나라 전체의 안녕을 빌며 세운 국가 사찰.",
+ facts:[["성격","화엄종 대본산. 쇼무 천황 발원"],["대불","노사나불 좌상, 높이 약 15m"],["현재 대불전","1709년 재건. 세계 최대급 목조 건축"],["세계유산","1998년 ‘고도 나라의 문화재’"]],
+ history:[
+ "710년 헤이조쿄(平城京)로 수도를 옮긴 나라 시대(710~794)에 일본은 당의 율령과 불교를 받아들여 나라를 다스리려 했습니다. 천연두가 번지고 정치가 불안하던 때 쇼무 천황(聖武天皇)은 불교의 힘으로 나라를 지키겠다며 각지에 국분사를 세우게 했고, 그 총본산으로 동대사에 거대한 대불을 모시기로 합니다.",
+ "대불은 743년 발원 후 수년에 걸쳐 주조되어 752년 성대한 개안 공양이 열렸습니다. 주조 책임자 구니나카노 기미마로(国中公麻呂)는 백제계 도래인의 후손으로 알려져 있어 한반도와의 연결 고리를 보여 줍니다. 같은 무렵 신라 사절단이 일본을 찾기도 했습니다.",
+ "동대사는 두 번 불탔습니다. 1180년 내전(겐페이 전쟁) 때 타이라 가문의 공격으로, 1567년 전국 시대 전투로 대불전이 크게 소실되었습니다. 지금의 대불전은 1709년에 다시 지은 것으로, 처음보다 정면 폭이 약 3분의 2(동대사 공식 설명은 약 60%)로 줄었는데도 세계 최대급 목조 건축으로 꼽힙니다.",
+ "남대문의 거대한 금강역사상은 가마쿠라 시대에 운케이·카이케이 등 불사들이 만든 걸작입니다. 경내의 정창원(쇼소인)은 쇼무 천황의 유품을 보관해 온 창고로, 페르시아·인도·당의 문물이 들어 있어 나라가 실크로드 동쪽 끝이었음을 보여 줍니다(건물은 일반 비공개)."],
+ see:["남대문 금강역사상 — 입구에서 올려다보기","대불전과 노사나불 — 건물 규모와 불상 크기를 함께 체감","대불전 기둥 구멍 — 대불의 콧구멍 크기라고 전해지며 통과하면 복이 온다는 이야기","경내까지 들어오는 사슴"],
+ tips:["대불전 내부는 입장료가 필요합니다(현장 확인).","경내가 넓고 돌바닥이라 걷는 시간이 깁니다. 편한 신발이 필수입니다.","불상 앞에서는 큰 소리와 플래시 촬영을 삼갑니다."],
+ ask:"왜 나라 시대의 천황은 이렇게 거대한 불상을 만들었을까? 불교는 한반도를 거쳐 일본에 어떻게 전해졌을까?"},
+
+{ja:"奈良公園",name:"나라공원",city:"나라",
+ lead:"1,300년 넘게 신의 사자로 보호받아 온 사슴과 고찰이 한 공원 안에 있는 곳.",
+ facts:[["개원","1880년(메이지 13)"],["사슴","국가 천연기념물 ‘나라의 사슴’, 1천 마리 넘게 서식"],["공원 안","동대사·고후쿠지·가스가타이샤·나라국립박물관 등"]],
+ history:[
+ "사슴은 가스가타이샤(春日大社, 768년 창건)에 모신 신이 사슴을 타고 이 땅에 왔다는 전승 때문에 ‘신의 사자’로 여겨져 왔습니다. 에도 시대에는 사슴을 죽이면 무거운 벌을 받았다고 전해질 만큼 보호받았고, 지금도 국가 천연기념물입니다.",
+ "공원이 된 것은 메이지 시대인 1880년입니다. 메이지 정부의 폐불훼석(불교 억압) 속에서 고후쿠지 같은 사찰의 터가 정리되는 가운데 넓은 경내가 공원으로 정비되었습니다.",
+ "그래서 이곳은 자연공원이면서 세계유산 문화재가 한데 모인 역사 공원입니다. 고후쿠지 오층탑(높이 약 50m)은 공원의 상징적인 풍경입니다."],
+ see:["사슴이 고개를 숙이며 ‘인사’하는 모습","고후쿠지 오층탑 — 시간이 되면 멀리서라도","가스가타이샤 참배길의 석등 — 시간이 되면"],
+ tips:["사슴 전용 센베이(시카센베이)는 공원 안 노점에서 팝니다. 들고 있으면 사슴이 몰려듭니다.","먹이는 센베이만 주세요. 과자·빵·종이 포장은 사슴에게 해롭습니다.","사슴은 야생동물입니다. 뒤에서 만지거나 새끼 가까이 가지 않기.","먹이를 다 주었으면 손바닥을 펴 보여 주면 떠납니다.","12월은 해가 일찍 져서 오후 시간이 짧습니다."],
+ ask:"사람과 사슴이 천 년 넘게 함께 살 수 있었던 이유는 무엇일까? 신앙은 자연 보호에 어떤 역할을 했을까?"},
+
+{ja:"清水寺",name:"청수사(기요미즈데라)",city:"교토",
+ lead:"교토 동쪽 산비탈에서 도시를 내려다보는, 못 없이 짜 맞춘 ‘무대’로 유명한 사찰.",
+ facts:[["창건","778년(사찰 측은 엔친 승려를 개산 스님으로 소개. 사카노우에노 타무라마로가 불당을 지었다는 전승도 있음)"],["본존","십일면천수관음"],["본당","1633년 도쿠가와 이에미쓰 시주로 재건. 국보"],["세계유산","1994년 ‘고도 교토의 문화재’"]],
+ history:[
+ "794년 헤이안쿄(교토)로 수도가 옮겨지기 전, 이 일대 오토와산 기슭에서 승려 엔친(延鎮)이 맑은 폭포 곁에 관음을 모신 것이 시작이라고 전해집니다. ‘청수(淸水)’라는 이름은 지금도 흐르는 오토와 폭포의 맑은 물에서 왔습니다.",
+ "여러 번 화재를 입고 다시 지어졌고, 지금의 본당은 1633년 도쿠가와 막부 3대 장군 이에미쓰가 재건한 것입니다. 절벽 위로 내민 ‘무대’는 느티나무 기둥을 가로세로로 엮어 못을 쓰지 않는 가케즈쿠리(懸造り) 공법으로 지었고, 높이는 약 13m로 소개되곤 합니다(자료에 따라 표현이 다름).",
+ "‘기요미즈 무대에서 뛰어내리는 셈 치고’라는 일본 속담은 큰 결심을 한다는 뜻입니다. 에도 시대에 실제로 소원을 빌며 뛰어내린 기록이 234~235건 남아 있고 이 중 약 85%가 살아남았다고 전해집니다. 이 숫자는 하나의 기록에 의존한다는 지적도 있습니다. 1872년부터 금지되었습니다.",
+ "본당 아래 오토와 폭포는 세 줄기로 떨어지며 학업·연애·장수를 뜻한다고 설명되곤 합니다. 곁의 지슈 신사(地主神社)는 인연을 맺어 주는 신사로 유명합니다."],
+ see:["본당 무대 — 교토 시가지가 내려다보입니다","오토와 폭포 — 줄이 길 수 있음","본당 맞은편 전망 지점에서 무대 전체 보기","인왕문·삼중탑"],
+ tips:["산비탈이라 오르막과 계단이 많습니다.","겨울에는 해가 일찍 집니다. 일몰은 대략 17시 전후입니다.","인파가 많아 일행을 놓치기 쉬우니 집합 장소와 시간을 확인하세요.","일정표에는 ‘도요토미 히데요시의 아들을 기리는 사찰 터’라고도 적혀 있습니다. 가이드 설명에서 어느 장소를 가리키는지 확인해 보세요."],
+ ask:"일본의 사찰은 왜 이렇게 높고 험한 곳에 지어졌을까? ‘무대’ 구조에는 어떤 기술이 쓰였을까?",
+ note:"창건·수치는 전승과 일반적으로 알려진 설명을 정리한 것입니다. 현장 안내문과 가이드 설명으로 확인하세요."},
+
+{ja:"三年坂・二年坂",name:"산넨자카 · 니넨자카",city:"교토",
+ lead:"청수사로 오르는 돌계단과 골목. 에도 시대 모습이 남은 교토의 전통 거리.",
+ facts:[["성격","청수사로 이어지는 참배길"],["보존","1976년 교토시 보존지구로 등록, 전통적 건조물군 보존지구(산넨자카 일대)"],["특산","청수 도자기(기요미즈야키), 야츠하시, 절임"]],
+ history:[
+ "청수사 참배길의 완만한 언덕으로 헤이안 시대 초(807~808년경)에 만들어졌다는 설이 있어 ‘니넨(2년)자카’, ‘산넨(3년)자카’라는 이름이 붙었다고 전해집니다.",
+ "산넨자카는 ‘산녕자카(産寧坂)’라고도 씁니다. 청수사의 자안(子安) 관음에게 순산을 기원하러 오르던 길이라는 설명이 있습니다. ‘이 언덕에서 넘어지면 3년 안에 불행이 온다’는 속설도 유명합니다.",
+ "양쪽의 목조 상가와 기와지붕, 돌길은 참배객을 상대하던 에도 시대 이후의 상점 거리가 이어져 온 모습입니다. 현재는 보존지구로 지정되어 전선과 간판까지 경관에 맞게 관리됩니다."],
+ see:["야사카의 탑(법관사 오층탑)이 골목 끝에 보이는 풍경","청수 도자기·교과자 가게","전통 가옥을 활용한 찻집"],
+ tips:["돌계단이 미끄러우니 천천히.","좁은 길이라 단체로 멈춰 서면 길이 막힙니다.","가게 안 사진 촬영은 먼저 물어보기."],
+ ask:"전통 거리를 ‘살아 있는 상점가’로 보존하려면 무엇이 필요할까?",
+ note:"길의 유래와 연도는 여러 설이 있습니다."},
+
+{ja:"耳塚",name:"귀무덤(미미즈카)",city:"교토",
+ lead:"임진왜란(1592~1598) 때 베어 간 조선인의 코·귀를 묻은 무덤.",
+ facts:[["위치","교토 히가시야마구, 도요쿠니 신사 앞 인근"],["조성","1597년(정유재란 중)"],["옛 이름","코무덤(鼻塚)"],["의미","임진왜란 때 조선 사람들이 입은 피해의 흔적"]],
+ history:[
+ "임진왜란에서 일본군 장수들은 전공을 증명하기 위해 베어 낸 조선인의 코를 소금과 식초에 절여 일본으로 보냈습니다. 전사한 군인뿐 아니라 민간인도 포함되었다고 전해지며, 도요토미 히데요시는 이를 받고 수령증을 발급했습니다.",
+ "1597년 히데요시의 명으로 교토 방광사(方広寺) 대불 곁에 무덤을 만들고 공양했다는 기록이 있습니다. 원래는 코무덤이었다가 에도 시대 초에 ‘귀무덤’으로 부르는 것이 굳어졌다고 알려져 있습니다. 묻힌 수는 자료마다 다릅니다. 한국에서는 조선인 3만 8천 명 이상이라는 수치가 흔히 인용되지만(조중화 교수의 1996년 저서에서 알려진 수치), 약 2만 개라는 설명도 있습니다. 코의 수는 일본군이 센 ‘전공’ 숫자라서 실제 희생자 수와 같지 않을 수 있습니다. 명나라 군인의 코도 함께 묻혔다는 설명이 있습니다.",
+ "일본에서는 적을 위로한 ‘공양’의 상징으로 설명하기도 하지만, 한국에서는 전쟁의 잔혹함과 조선 백성의 희생을 기억하는 장소로 받아들입니다. 이 전쟁에서 수만 명이 포로로 끌려갔고, 그중 도공들이 일본 도자기 발전의 토대를 만들었다는 사실도 함께 기억해 둘 만합니다."],
+ see:["무덤 위의 오륜탑과 안내판","도요쿠니 신사 — 히데요시를 모신 곳","방광사 터 일대"],
+ tips:["무덤 앞에서는 큰 소리를 내지 않고 잠시 묵념합니다.","사진은 정중하게. 장난스러운 포즈는 삼갑니다.","같은 사건을 4일차 오사카성(히데요시의 본거지)과 이어 생각해 보세요."],
+ ask:"같은 사건을 일본과 한국은 어떻게 다르게 기억할까? 기억의 장소는 어떤 방식으로 남아야 할까?",
+ note:"묻힌 수와 조성 경위는 기록과 해석이 다릅니다. 현장 안내문과 가이드 설명을 함께 확인하세요."},
+
+{ja:"同志社大学",name:"도시샤대학",city:"교토",
+ lead:"윤동주와 정지용이 공부했고, 두 시인의 시비가 서 있는 대학.",
+ facts:[["설립","1875년 니지마 조(新島襄)가 도시샤영학교로 시작"],["뜻","‘뜻을 같이하는 사람들의 결사’"],["시비","정지용 「압천」, 윤동주 「서시」(1995.2.16 건립)"],["위치","교토 이마데가와 캠퍼스"]],
+ history:[
+ "니지마 조는 막부 말기에 미국으로 건너가 공부하고 돌아와 1875년 교토에 도시샤를 세웠습니다. 기독교 정신에 바탕한 자유로운 교육을 내세웠습니다. 교정의 붉은 벽돌 건물들은 근대 일본 교육의 흔적입니다.",
+ "정지용(1902~1950)은 1923~1929년 이 대학 영문과에서 공부했습니다. 「향수」 등을 쓴 시인으로, 교토 시절의 시 「압천(鴨川)」이 시비에 새겨져 있습니다. 그의 작품은 분단 후 한동안 금지되었다가 1988년에 해금되었습니다.",
+ "윤동주(1917~1945)는 연희전문을 졸업한 1941년 이후 1942년 창씨개명을 한 뒤 일본으로 유학해 도쿄 릿쿄대학을 거쳐 1942년 10월 도시샤대학 영문학과에 편입했습니다. 1943년 7월 독립운동 혐의로 체포되어 1944년 징역 2년을 선고받고, 후쿠오카 형무소에서 1945년 2월 16일 27세로 숨졌습니다. 광복 반년 전입니다.",
+ "유고시집 『하늘과 바람과 별과 시』(1948)에 실린 「서시」는 ‘죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를’로 시작합니다. 1995년 그의 50주기에 서시 시비가 도시샤 교정에 세워졌습니다."],
+ see:["정지용 시비 · 윤동주 시비","붉은 벽돌 건물(클라크 기념관 등)","교정 분위기"],
+ tips:["연말 휴교 기간이라 출입이 제한될 수 있습니다. 가이드 안내에 따라 주세요.","캠퍼스는 학생들의 공간입니다. 큰 소리를 내지 않기.","시비 앞에서는 조용히."],
+ ask:"식민지 시대 청년 시인이 일본 땅에서 쓴 시는 지금 우리에게 어떤 의미일까?",
+ note:"윤동주의 편입(1942.10)·체포(1943.7)·옥사(1945.2.16)와 서시 시비(1995.2)는 자료로 확인했습니다. 정지용 시비의 건립 연도는 자료가 엇갈려 적지 않았습니다. 시비 위치와 개방 여부는 현장에서 확인하세요."},
+
+{ja:"通天閣",name:"츠텐카쿠",city:"오사카",
+ lead:"에펠탑을 본뜬 오사카의 ‘하늘 등대’. 두 번 세워진 서민의 자부심.",
+ facts:[["초대","1912년 신세카이와 함께 건립"],["현재 탑","1956년 재건, 높이 약 103m"],["설계","나이토 다추(内藤多仲)"],["마스코트","빌리켄(ビリケン)"]],
+ history:[
+ "초대 츠텐카쿠는 1912년 신세카이와 함께 세워졌습니다. 파리의 에펠탑을 본뜬 높이 약 64m의 철탑이었고 이름은 ‘하늘에 통하는 누각’이라는 뜻입니다. 1943년 화재로 손상된 뒤 철거되었습니다.",
+ "지금의 탑은 1956년에 다시 세운 것입니다. 전후 복구 속에서 오사카 사람들이 되살린 탑이라 애정이 깊습니다. 설계자 나이토 다추는 도쿄타워 등도 설계한 건축가입니다.",
+ "탑의 불빛 색은 다음 날 일기예보를 알려 줍니다(흰색 맑음, 주황 흐림, 파랑 비). 전망대에는 행운의 신 빌리켄 상이 있고 발바닥을 문지르면 복이 온다고 합니다. 빌리켄은 1900년대 초 미국에서 디자인되어 일본에 들어왔습니다."],
+ see:["탑 외관과 조명","빌리켄 상(탑 아래와 주변 상점에 많음)","탑 앞 상점가"],
+ tips:["이번 일정은 외관 관람입니다.","저녁 이후 조명이 켜지면 사진이 잘 나옵니다."],
+ ask:"왜 오사카 사람들은 전쟁으로 사라진 탑을 다시 세웠을까?"},
+
+{ja:"新世界",name:"신세카이",city:"오사카",
+ lead:"1903년 박람회 터 위에 파리와 뉴욕을 흉내 내어 만든 ‘새 세상’. 지금은 서민 먹거리 거리.",
+ facts:[["개발","1912년(메이지 45)"],["모티프","북쪽은 파리, 남쪽은 뉴욕 코니아일랜드"],["대표 먹거리","쿠시카츠(串カツ)"]],
+ history:[
+ "1903년 이곳에서 제5회 내국권업박람회가 열렸습니다. 박람회는 일본이 산업화와 근대화를 과시하던 행사였고, 그 터에 1912년 신시가지 ‘신세카이’가 만들어졌습니다.",
+ "당시 최신 서양 문물을 흉내 내 북쪽에는 파리를 본뜬 탑(초대 츠텐카쿠)과 개선문, 남쪽에는 뉴욕 코니아일랜드를 본뜬 놀이공원 루나파크를 세웠습니다. 이국의 풍경을 오사카 한복판에 옮겨 놓은 셈입니다.",
+ "전후 한동안은 낡은 서민 동네라는 이미지가 강했지만 근래에는 레트로 간판과 쿠시카츠 가게로 사람이 몰리는 관광지가 되었습니다. 간판과 먹거리 문화에서 오사카 서민의 생활을 엿볼 수 있습니다."],
+ see:["화려한 간판 거리","츠텐카쿠를 중심으로 한 골목","쿠시카츠 가게"],
+ tips:["쿠시카츠 소스는 공용입니다. 한 번 찍은 것을 다시 찍지 않습니다(二度漬け禁止).","소매치기와 인파에 주의하고 일행과 떨어지지 마세요.","해가 진 뒤 좁은 골목은 일행과 함께."],
+ ask:"왜 일본은 박람회 터에 서양 도시를 흉내 낸 거리를 만들었을까?"},
+
+{ja:"北野異人館",name:"기타노 이진칸",city:"고베",
+ lead:"개항 후 외국인들이 살던 서양식 주택이 남은 고베 언덕 마을.",
+ facts:[["배경","1868년 고베항 개항"],["대표","풍향계의 집(독일인 무역상 토마스 저택, 1909년)"],["보존","1979년 기타노마치 야마모토도리 전통적 건조물군 보존지구 지정"]],
+ history:[
+ "고베항은 1868년 개항해 외국인 거류지가 만들어졌습니다. 메이지 시대에 거류지 안쪽이 좁아지자 외국인 무역상과 선교사들이 항구가 내려다보이는 기타노 언덕에 서양식 주택을 짓고 살기 시작했습니다. ‘이진칸(異人館)’은 ‘외국인의 집’이라는 뜻입니다.",
+ "대표적인 풍향계의 집은 독일 무역상 고트프리트 토마스의 저택으로 1909년경 독일인 건축가 게오르크 데 라란데가 설계해 지었고, 1978년 국가 중요문화재로 지정되었습니다. 지붕 위의 닭 모양 풍향계가 이름의 유래입니다. 1977~78년 NHK 드라마 「풍향계」가 인기를 끌어 보존 운동과 1979년 보존지구 지정으로 이어졌다고 합니다.",
+ "1995년 한신·아와지 대지진으로 피해를 입었지만 복구되어 지금은 고베의 상징적인 풍경이 되었습니다."],
+ see:["풍향계의 집 외관","언덕에서 내려다보는 고베 시내와 바다","이진칸 거리 골목"],
+ tips:["언덕길이라 오르내림이 많습니다.","각 관은 입장료가 따로 있어 외관 중심으로 둘러보게 될 수 있습니다.","주택가이므로 조용히."],
+ ask:"왜 외국인들은 항구를 내려다보는 언덕에 집을 지었을까? 개항은 도시의 모습을 어떻게 바꾸었을까?"},
+
+{ja:"ハーバーランド",name:"하버랜드",city:"고베",
+ lead:"옛 항구와 철도 화물 터를 1990년대 초 복합 상업·여가 지구로 바꾼 곳.",
+ facts:[["개장","1992년 9월 마을 개장, 10월 전면 개장"],["성격","옛 국철 미나토가와 화물역 터 재개발(쇼핑·레스토랑·산책로)"],["근처","메리켄 파크, 고베 포트 타워"]],
+ history:[
+ "고베는 1868년 개항 이후 일본을 대표하는 국제 무역항으로 성장했습니다. 하버랜드는 1982년 역할을 마친 옛 국철 미나토가와 화물역 터를 중심으로 재개발해 1992년에 전면 개장한 복합 지구입니다.",
+ "1995년 1월 17일 한신·아와지 대지진으로 고베는 큰 피해를 입었습니다(사망 6천 명 이상). 인근 메리켄 파크에는 무너진 부두 일부를 보존한 메모리얼 파크가 있어 지진의 기억을 전합니다.",
+ "바다를 향한 산책로와 대관람차, 야경은 고베 하면 떠올리는 항구 도시의 이미지를 보여 줍니다."],
+ see:["바다를 향한 산책로","고베 포트 타워 풍경","메리켄 파크 지진 메모리얼"],
+ tips:["바닷바람이 매섭습니다. 목도리와 장갑을 준비하세요.","일루미네이션 행사는 시기가 다를 수 있습니다."],
+ ask:"항구 도시는 왜 낡은 항구 터를 새 관광지로 바꿀까? 재난의 기억은 도시에 어떻게 남을까?",
+ note:"개장 시기는 고베신문 보도로 확인했습니다. 일루미네이션 등 행사는 현장 정보로 확인하세요."},
+
+{ja:"モザイク",name:"모자이크",city:"고베",
+ lead:"하버랜드의 바다 쪽에 있는 쇼핑·식당 복합 공간. 대관람차가 상징.",
+ facts:[["위치","하버랜드 바다 쪽"],["성격","쇼핑·식당·산책 데크"],["상징","대관람차와 바다 야경"]],
+ history:[
+ "모자이크는 하버랜드가 전면 개장한 1992년 10월에 함께 문을 연 복합 시설로, 바다를 향해 열린 데크와 상점·식당이 이어집니다.",
+ "고베의 낭만적인 항구 이미지를 상징하는 공간으로, 해질 무렵 바다와 도시 불빛을 함께 볼 수 있어 사진 명소가 되었습니다."],
+ see:["바다 쪽 데크와 석양","대관람차","건물 사이 산책길"],
+ tips:["연말에는 사람이 많을 수 있습니다.","식사·쇼핑 시간과 집합 시간을 확인하세요."],
+ ask:"항구 도시에서 ‘바다’는 왜 이렇게 중요한 공간이 되었을까?",
+ note:"시설 정보는 현장에서 확인하세요."},
+
+{ja:"南京町",name:"난킨마치",city:"고베",
+ lead:"요코하마·나가사키와 함께 일본 3대 차이나타운으로 꼽히는 고베의 중국 거리.",
+ facts:[["성격","고베 차이나타운"],["기원","1868년 개항 후 거류지 인근에 모여 산 중국인"],["대표 음식","부타망(돼지고기 찐빵), 만두"],["입구","장안문"]],
+ history:[
+ "고베가 개항한 뒤 조약을 맺지 않은 청나라 사람들은 거류지 안에 살 수 없어 바로 서쪽에 모여 살았습니다. 이곳이 난킨마치의 기원이라고 합니다. ‘난킨’은 남경, 곧 중국을 가리키는 옛말입니다.",
+ "상인과 요리사가 중국 음식과 잡화를 팔며 거리가 커졌고, 제2차 세계대전 공습으로 파괴된 뒤 재건되어 지금의 모습이 되었습니다. 붉은 문과 중국풍 장식이 거리의 상징입니다.",
+ "일본의 근대 개항은 서양뿐 아니라 중국 등 아시아 이주민이 만든 도시 문화도 낳았습니다."],
+ see:["장안문과 중앙 광장의 정자","부타망 가게","붉은 장식과 간판"],
+ tips:["길이 짧고 사람이 많아 먹으며 걷기보다 가게 앞에서 먹는 것이 매너입니다.","점심(현지식) 시간에 가까우니 가이드 안내를 확인하세요."],
+ ask:"왜 개항 도시마다 차이나타운이 생겼을까?",
+ note:"1868년 개항 후 중국인이 모여 산 것은 확인했지만, ‘거류지 바로 서쪽에 모여 살았다’는 설명은 일반적인 설명으로 직접 확인하지 못했습니다."},
+
+{ja:"道頓堀",name:"도톤보리",city:"오사카",
+ lead:"오사카 상인의 도시가 먹고 놀고 구경하는 극장 거리로 커 온 운하.",
+ facts:[["개착","1612~1615년 상인 도톤(成安道頓·야스이 도톤이라고도 함)"],["상징","글리코 러닝맨(1935~, 현재 6대 간판), 게 간판"],["문화","구이다오레(食い倒れ)"]],
+ history:[
+ "에도 시대 초 상인 도톤(성이 나리야스 또는 야스이로 전해짐)이 사비를 들여 운하를 파기 시작한 것이 도톤보리의 시작입니다. 그는 1615년 오사카 여름 전투 중 목숨을 잃었다고 전해지지만 도쿠가와 막부가 공사를 이어받아 완성했고, 강은 그의 이름을 따 ‘도톤보리’가 되었습니다.",
+ "에도 시대 중기부터 강가에 가부키·인형극(분라쿠) 극장이 늘어서 오사카의 대표 유흥가가 되었습니다. ‘천하의 부엌’ 오사카 사람들이 먹는 데 돈을 아끼지 않아 집을 망칠 정도라는 ‘구이다오레(食い倒れ)’라는 말도 이 문화에서 나왔다고 합니다.",
+ "지금은 글리코 러닝맨, 거대한 게 간판, 타코야키·오코노미야키 가게가 운하를 따라 이어지는 네온 거리입니다."],
+ see:["에비스바시에서 글리코 간판","게 간판과 거대한 가게 간판들","도톤보리 강변 산책로"],
+ tips:["밤에 매우 혼잡합니다. 소매치기와 일행 이탈에 주의하세요.","길에서 걸어다니며 먹는 것은 매너에 어긋납니다. 가게 앞에서 드세요.","다리 위 사진 명소는 오래 점유하지 마세요."],
+ ask:"왜 상인이 운하를 팠고, 왜 먹는 것이 문화가 되었을까?"},
+
+{ja:"心斎橋",name:"신사이바시",city:"오사카",
+ lead:"오사카 상인의 번화가. 에도 시대 다리 이름에서 시작해 백화점 문화를 거쳐 오늘의 쇼핑 아케이드로.",
+ facts:[["거리","신사이바시스지 상점가, 약 580m 아케이드"],["이름 유래","1622년경 오카다 신사이가 놓았다는 다리"],["건축","다이마루 신사이바시점 본관(1933년)"]],
+ history:[
+ "신사이바시는 상인 오카다 신사이가 놓았다고 전해지는 다리에서 이름이 왔습니다. 이 다리 주변에 포목점·약종상이 모여 에도 시대부터 상업 거리가 되었습니다.",
+ "오사카는 에도 시대 전국의 쌀과 물자가 모이는 ‘천하의 부엌’이었습니다. 각 번의 창고 저택이 모이고 도지마 쌀시장에서는 쌀 선물 거래까지 이루어졌습니다. 정치는 에도에 있어도 돈의 흐름은 오사카에 있었다고 말합니다.",
+ "메이지·다이쇼 시대에는 백화점이 들어서 ‘신사이부라(신사이바시를 거닐다)’라는 말이 생길 만큼 유행의 중심이 되었습니다. 지금은 드럭스토어·패션·기념품 가게가 아케이드를 따라 이어집니다."],
+ see:["다이마루 신사이바시점 본관 건물","아케이드 상점가","상인 도시의 흔적"],
+ tips:["면세는 같은 매장 같은 날 합계 5,000엔 이상이며, 위탁 수하물 전 세관 반출 확인이 필요합니다.","엔화 현금을 미리 준비하세요."],
+ ask:"왜 정치 중심(에도)이 아닌 오사카에 경제 중심이 생겼을까?",
+ note:"연도와 설명은 일반적으로 알려진 내용입니다."},
+
+{ja:"大阪城",name:"오사카성",city:"오사카",
+ lead:"도요토미 히데요시의 권력과 몰락을 함께 지켜본 성.",
+ facts:[["축성","1583년 도요토미 히데요시가 시작"],["현재 천수각","1931년 철근콘크리트로 복원"],["유명한 돌","타코이시(약 130톤, 일본 정부 자료엔 약 108톤)"]],
+ history:[
+ "1583년 히데요시는 전국 통일의 근거지로 이시야마 혼간지 터에 이 성을 쌓기 시작했습니다. 이곳에서 전국을 다스렸고, 임진왜란(1592~1598)을 일으킨 권력의 중심이기도 했습니다.",
+ "1598년 히데요시가 죽은 뒤 1614~1615년 오사카 겨울·여름 전투에서 도쿠가와 이에야스가 도요토미 가문을 멸망시켰고 성은 불탔습니다. 도쿠가와 막부가 1620년부터 성을 다시 쌓았지만 1665년 천수각이 벼락으로 불탄 뒤 오랫동안 천수각이 없었습니다.",
+ "지금의 천수각은 1931년 시민의 기부로 철근콘크리트로 복원한 것입니다. 태평양 전쟁 때 일대가 공습을 입었지만 천수각은 남았습니다.",
+ "돌담에는 ‘타코이시’처럼 100톤이 넘는 거대한 돌이 쓰였습니다(무게는 자료에 따라 약 108~130톤). 서일본 각지의 다이묘를 동원해 날라 온 돌들이어서 권력의 크기를 보여 줍니다."],
+ see:["해자와 돌담","타코이시","천수각 외관"],
+ tips:["이번 일정은 외부 관람입니다. 연말연시에는 천수각 내부가 쉬는 경우가 많으니 현장에서 확인하세요.","성 공원이 넓어 이동 거리가 깁니다.","귀국일이라 짐과 시간 관리에 주의하세요."],
+ ask:"임진왜란을 일으킨 인물의 본거지에 서 있다면 이곳을 어떻게 바라볼까?",
+ note:"1931년 시민 기부 복원은 자료로 확인했습니다. 연말연시 천수각 휴관은 확인하지 못했으니 현장에서 확인하세요."}
+];
+const TIMELINE=[
+ ["552경","불교가 백제를 통해 일본에 전래(538년설도 있음)"],
+ ["710","헤이조쿄(나라)로 천도 — 나라 시대 시작"],
+ ["743~752","동대사 대불 발원·개안"],
+ ["778경","청수사 창건(전승)"],
+ ["794","헤이안쿄(교토)로 천도"],
+ ["1583","도요토미 히데요시, 오사카성 축성 시작"],
+ ["1592~1598","임진왜란·정유재란"],
+ ["1597","귀무덤 조성"],
+ ["1612~1615","도톤보리 개착"],
+ ["1614~1615","오사카 전투 — 도요토미 가문 멸망"],
+ ["1868","고베항 개항, 메이지 유신"],
+ ["1875","도시샤 설립"],
+ ["1912","신세카이·초대 츠텐카쿠"],
+ ["1942~1945","윤동주 도시샤 편입·체포·옥사(1945.2.16)"],
+ ["1995","한신·아와지 대지진"],
+ ["1998","‘고도 나라의 문화재’ 세계유산 등재"]];
+
+/* ===== 확장 내용: 배경지식 · 체크포인트 · 용어 · 연결 ===== */
+const EXTRA={
+"東大寺":{
+ bg:[
+ ["화엄종과 노사나불","동대사는 화엄종(華厳宗)의 대본산입니다. 화엄 사상은 ‘우주의 모든 것이 서로 비추며 이어져 있다’고 보고, 그 중심에 온 세계를 빛으로 비추는 부처인 노사나불(비로자나불)을 둡니다. 쇼무 천황이 743년 내린 대불 조영 조칙에는 천황의 힘만이 아니라 뜻을 모은 사람들의 ‘지식(知識, 협력)’으로 불상을 만들자는 취지가 담겼다고 설명됩니다. 거대한 불상은 ‘나라 전체가 한마음이 되는 상징’이었습니다."],
+ ["왜 하필 그 시기였나","대불 발원(743) 직전의 일본은 혼란했습니다. 735~737년 천연두가 크게 퍼져 정권을 쥔 후지와라 4형제가 잇따라 사망했고, 740년에는 후지와라 히로쓰구의 반란이 일어났습니다. 쇼무 천황은 740~744년 사이 수도를 구니쿄·나니와 등으로 거듭 옮겼습니다. 이런 불안 속에서 천황은 불교의 힘으로 나라를 안정시키려 했고, 이것이 각 지방의 국분사와 총본산 동대사로 이어졌습니다."],
+ ["대불을 어떻게 만들었나","대불은 구리를 녹여 여러 단계로 나눠 부어 쌓아 올리는 방식으로 만들었다고 설명됩니다. 표면에는 금을 입혔고 연인원 수백만 명이 동원되었다고 전해집니다. 지금 보는 대불은 8세기 원형 그대로가 아닙니다. 대좌의 연꽃잎 일부는 창건 당시의 것으로 알려져 있지만 몸통과 머리 상당 부분은 화재 뒤 중세·근세에 다시 만들었습니다."],
+ ["지금의 대불전은 어떤 건물인가","현재 대불전은 1709년에 완성된 에도 시대 건물입니다. 창건 당시 정면 11칸이던 것을 재건하면서 7칸으로 줄였습니다. 그런데도 정면 폭 약 57m, 높이 약 49m로 세계 최대급 목조 건축으로 꼽힙니다. 에도 시대에는 큰 목재 구하기가 어려워 기둥을 여러 재목으로 묶어 만들고 쇠 띠를 둘렀다고 알려져 있으니 기둥을 자세히 보세요."],
+ ["두 번 불탄 이유","1180년 겐페이 전쟁 때 타이라 가문의 시게히라가 나라의 사찰 세력을 공격하며 동대사와 고후쿠지가 불탔습니다. 이후 승려 중겐(重源)이 모금해 가마쿠라 시대에 재건했습니다. 그러나 1567년 전국 시대 전투에서 대불전이 다시 불탔고, 대불은 오랫동안 비바람을 맞는 상태로 있다가 에도 시대 승려 고케이(公慶)의 모금으로 1709년 대불전이 완성되었습니다."]],
+ look:[
+ ["남대문","12세기 말 중겐이 송나라 양식을 들여와 다시 지었다고 알려진 ‘대불양(大仏様)’ 건축입니다. 굵은 기둥을 가로 보로 꿰어 맞춘 구조를 올려다보세요. 안쪽 좌우에 금강역사상(아형·훔형)이 서 있습니다. 높이 약 8m이며 가마쿠라 시대 운케이·카이케이 등이 만들었습니다."],
+ ["중문과 팔각등롱","대불전 앞 청동 팔각등롱은 8세기 창건기 유물로 알려져 있으며 국보입니다. 음악 천인 부조를 찾아보세요."],
+ ["대불전과 대불","정면 지붕 양끝의 금색 장식(치비)과 건물 규모를 먼저 보고 안으로 들어가 대불의 크기를 느껴 보세요. 대불 뒤쪽에는 광목천·다문천 같은 수호상이 서 있습니다."],
+ ["대불 뒤 기둥 구멍","대불의 콧구멍 크기로 알려진 구멍입니다. 통과하면 액을 면한다는 이야기가 있습니다. 어린이 위주로 줄을 서니 시간이 없으면 구경만 하세요."],
+ ["사슴","나라공원에서 이어진 사슴이 경내에도 들어옵니다. 불상 앞에서는 먹이를 주지 마세요."]],
+ terms:[["대불(大仏)","큰 불상. 동대사의 노사나불을 가리킵니다."],["노사나불(盧舎那仏)","화엄경의 중심 부처. 비로자나불과 같은 부처를 가리킵니다."],["가람(伽藍)","사찰의 건물 전체."],["국분사(国分寺)","쇼무 천황이 각 지방에 세우게 한 관립 사찰."],["대불양(大仏様)","중겐이 송에서 들여온 건축 양식. 남대문이 대표."],["조칙(詔)","천황이 내리는 공식 명령."]],
+ link:"일본 불교는 6세기에 백제를 거쳐 들어왔다고 설명됩니다(백제 성왕이 불상과 경전을 보낸 해를 538년 또는 552년으로 봄). 대불 주조를 이끈 구니나카노 기미마로가 백제계 도래인의 후손이라는 전승도 있습니다. 752년 대불 개안 공양 무렵에는 신라 사절단이 일본을 찾았고, 경내 정창원에는 신라 물품 구입 신청서(買新羅物解)가 남아 있다고 알려져 있습니다. 이 사찰은 동아시아 교류의 산물이기도 합니다."},
+
+"奈良公園":{
+ bg:[
+ ["헤이조쿄: 나라 시대의 수도","710년 일본은 당의 장안성을 본떠 바둑판 모양의 새 수도 헤이조쿄를 세웠습니다. 동대사·고후쿠지·가스가타이샤는 이 수도의 동쪽 외곽에 자리잡았습니다. 유적지 ‘헤이조큐 터’는 지금도 나라 시내에 남아 있고 이번 일정에는 없습니다. 나라 시대는 교토로 천도(794)하면서 끝났습니다."],
+ ["가스가타이샤와 사슴 신앙","가스가타이샤는 768년에 후지와라 가문의 수호신을 모시려고 세운 신사로 알려져 있습니다. 신이 시카시마에서 흰 사슴을 타고 와 이 땅에 자리 잡았다는 전승 때문에 사슴이 신의 사자가 되었습니다. 후지와라 가문은 나라 시대 이후 정권을 쥐었고, 그 가문이 후원한 신사와 사찰(고후쿠지) 주변에 사슴이 보호받는 땅이 이어졌습니다."],
+ ["왜 공원이 되었나","메이지 정부가 1868년 신불분리령을 내리고 불교를 억압하는 폐불훼석 바람이 불면서 고후쿠지는 큰 타격을 입었습니다. 사찰 영역이 쪼개지는 가운데 1880년 이 일대가 공원으로 지정되었고, 이후 사슴 보호와 문화재 경관 보존이 함께 이어졌습니다."],
+ ["고후쿠지 오층탑","고후쿠지는 후지와라 가문의 씨사(氏寺)로 710년 천도와 함께 나라로 옮겨 왔다고 합니다. 오층탑은 높이 약 50m로 일본에서 두 번째로 높은 목탑으로 알려져 있습니다. 연못에 비친 탑을 보는 사루사와 연못이 명소입니다."]],
+ look:[
+ ["사슴 인사","사슴이 고개를 숙이는 것은 먹이를 달라는 신호입니다. 센베이를 들고 같이 고개를 숙여 주면 반응합니다."],
+ ["센베이(시카센베이)","사슴 전용 과자로 공원 노점에서 팔고, 사람이 먹는 과자와 다릅니다. 한 번에 한 장씩 주고 다 줬으면 손바닥을 펴 보여 주세요."],
+ ["고후쿠지 오층탑","공원 서쪽에서 보이는 탑입니다. 시간이 있으면 가까이 가서 크기를 느껴 보세요."],
+ ["가스가타이샤 참배길","붉은 신사 입구까지 석등이 늘어선 길로, 시간이 허락하면 일부라도 걸어 보세요."]],
+ terms:[["씨신(氏神)·씨사(氏寺)","한 가문이 모시는 신과 그 가문이 세운 절."],["천연기념물","국가가 지정해 보호하는 동식물·지형."],["폐불훼석(廃仏毀釈)","메이지 초기에 일어난 불교 억압·사찰 파괴 움직임."],["신불분리령","1868년 신도와 불교를 법적으로 분리한 정부 명령."]],
+ link:"나라 시대 헤이조쿄에는 당·신라·발해 사절과 한반도계 도래인이 오갔습니다. 도래인은 한반도에서 건너와 철기·양잠·건축·불교 문물을 전했다고 알려진 사람들로, 이후 일본 귀족층에도 후손이 많았다고 합니다."},
+
+"清水寺":{
+ bg:[
+ ["청수사는 어떤 절인가","청수사는 나라 고후쿠지와 같은 법상종 계통에서 출발했고 1965년 ‘북법상종’으로 독립했다고 알려져 있습니다. 본존 십일면천수관음은 열한 개의 얼굴과 천 개의 손으로 중생의 고통을 듣고 구한다는 관음입니다. 본존은 비불로 평소에는 공개되지 않습니다. 이 절은 서국 33관음 순례의 한 곳으로도 유명합니다."],
+ ["헤이안 교토와 청수사","794년 간무 천황이 헤이안쿄(교토)로 천도했을 때 이곳은 도시 동쪽 산기슭이었습니다. 천태종·진언종 같은 새 불교가 세력을 얻은 시대였지만 청수사는 관음 신앙으로 귀족과 서민 모두에게 사랑받았습니다."],
+ ["‘무대’의 정체","무대는 본존 관음에게 춤·음악·노(能)를 바치는 봉납 무대였습니다. 절벽 위에 건물을 세우기 위해 느티나무 기둥을 가로로 엮어 세우는 가케즈쿠리 공법을 썼습니다. 일반적으로 ‘못을 쓰지 않는다’고 설명되지만 보강 철물이 전혀 없는 것은 아니라는 설명도 있습니다. 아래 그림에서 구조를 확인하세요. 무대 마루와 본당 지붕은 노송으로 지었고 지붕은 노송 껍질로 이는 히와다부키입니다."],
+ ["뛰어내리기와 속담","에도 시대에는 관음에게 소원을 빌며 무대에서 뛰어내리면 소원이 이루어진다고 믿어 실제로 뛰어내린 사람이 있었습니다. 기록은 234~235건으로 약 85%가 살아남았다고 합니다. 지금도 ‘기요미즈 무대에서 뛰어내리는 셈’이라는 말이 큰 결심을 뜻합니다."],
+ ["오토와 폭포와 지슈 신사","본당 아래 오토와 폭포는 세 줄기로 흐르는 물로, 국자로 한 줄기씩 받아 마십니다. 학업·연애·장수의 세 줄기로 설명하는 안내가 많습니다. 지슈 신사는 인연을 맺어 주는 신을 모신 신사로, 눈을 감고 약 18m 떨어진 돌 사이를 걷는 ‘사랑의 점 돌’이 유명합니다."]],
+ look:[
+ ["인왕문과 서문","붉은 문이 입구입니다. 서문 쪽은 석양이 아름다운 자리로 알려져 있습니다."],
+ ["본당과 무대","무대 위에서는 교토 시가지가 보이고, 무대 아래를 올려다보면 기둥의 규모가 보입니다."],
+ ["무대 전경 전망","본당 맞은편 쪽(오쿠노인 근처)에서 보면 무대와 기둥 구조가 한눈에 들어옵니다. 사진 찍기 좋은 자리입니다."],
+ ["삼중탑·오토와 폭포","삼중탑은 숲 사이로 보이는 붉은 탑이고, 폭포는 줄이 길 수 있어 시간에 맞춰 판단하세요."]],
+ terms:[["무대(舞台)","관음에게 가무를 바치는 마루. 절벽 위에 튀어나온 부분."],["가케즈쿠리(懸造)","절벽 위에 기둥을 세워 바닥을 만드는 건축 공법."],["히와다부키(檜皮葺)","노송 껍질로 이은 지붕."],["비불(秘仏)","평소 공개하지 않는 불상."],["십일면천수관음","열한 얼굴, 천 개의 손을 가진 관음."]],
+ link:"청수사 북쪽 가까이에는 곧 방문할 귀무덤과 방광사 터, 도요쿠니 신사가 있습니다. 히데요시가 세운 방광사 대불과 이어서 보면 같은 지역에서 ‘성스러운 땅’과 ‘전쟁의 기억’이 겹쳐 있음을 알 수 있습니다."},
+
+"三年坂・二年坂":{
+ bg:[
+ ["교토의 도시 구조","교토는 헤이안쿄 이래 바둑판 모양의 도시입니다. 동쪽 산자락인 히가시야마를 따라 기온·야사카·청수사가 이어집니다. 청수사로 오르는 길은 참배객이 모이는 길이어서 찻집과 기념품 가게가 자연스럽게 생겼습니다."],
+ ["마치야(町家)의 모습","양쪽 목조 건물은 교토의 전통 상가 주택 ‘마치야’의 영향을 받았습니다. 도로에 면한 폭은 좁고 안쪽으로 깊어 ‘장어 침대(鰻の寝床)’라고 부릅니다. 나무 격자창과 기와 처마를 눈여겨보세요."],
+ ["보존지구란","건물 하나가 아니라 거리 전체의 풍경을 보존하려는 제도입니다. 일본은 1975년 문화재보호법을 고쳐 ‘전통적 건조물군 보존지구’ 제도를 만들었습니다. 간판 크기와 색, 건물 높이, 외벽 재료를 제한하고 전선을 땅에 묻어 경관을 지킵니다."],
+ ["청수 도자기와 간식","청수 도자기(기요미즈야키)는 청수사 일대에서 발전한 교토 도자기입니다. 야츠하시는 쌀가루 반죽에 계피를 넣은 교토의 대표 과자입니다."],
+ ["야사카의 탑","니넨자카 쪽에서 골목 끝에 보이는 오층탑은 호칸지(法観寺)의 탑으로 높이 약 46m라고 알려져 있습니다. 교토 동쪽 풍경의 상징입니다."]],
+ look:[
+ ["산넨자카 돌계단","돌계단이 이어지는 언덕입니다. 속설을 기억하고 천천히 걸으세요."],
+ ["니넨자카 마치야 거리","격자창, 기와, 등롱, 오래된 찻집이 줄지어 있습니다."],
+ ["골목 끝 야사카의 탑","사진 명소입니다. 길이 좁으니 오래 서 있지 마세요."],
+ ["가게의 시식","시식 후 구매 압박은 없는 편이지만, 먹은 쓰레기는 가게에 버리고 길에 두지 않습니다."]],
+ terms:[["마치야(町家)","교토 전통 상가 주택."],["보존지구","거리 전체의 전통 경관을 보호하는 지정 구역."],["야츠하시","계피를 넣은 쌀가루 과자."],["기요미즈야키","청수사 일대에서 유래한 교토 도자기."]],
+ link:""},
+
+"耳塚":{
+ bg:[
+ ["임진왜란 개요","1592년 4월 일본군이 부산에 상륙하며 임진왜란이 시작되었습니다. 일본은 이 전쟁을 ‘분로쿠·게이초의 역’이라고 부릅니다. 일본군이 단기간에 한양을 점령했지만 이순신의 수군 승리와 의병 활동, 명나라 참전으로 전세가 바뀌었고 1593년부터 강화 교섭이 이어졌습니다. 1597년 일본이 다시 침공한 것이 정유재란입니다. 1598년 히데요시가 죽자 일본군이 철수했습니다."],
+ ["코를 베어 보낸 이유","일본 전국 시대 무사들은 전공을 증명하려고 적의 목(수급)을 바쳤습니다. 조선에서는 목을 일본까지 운반하기 어려워 코를 소금과 식초에 절여 보냈다고 설명됩니다. 히데요시는 이를 받고 수령증을 발급했습니다. 전쟁 중 포로가 된 사람들은 수만 명으로 추산되지만 정확한 수는 학자마다 크게 다릅니다."],
+ ["귀무덤에서 어떤 일이 일어났나","1597년 9월 히데요시의 명으로 교토에서 공양 법요가 열렸다고 합니다. 이름은 원래 ‘코무덤(鼻塚)’이었는데 에도 시대 초에 학자 하야시 라잔이 ‘코’는 너무 참혹하다며 ‘귀무덤’으로 불렀다는 설이 있습니다. 일본에서는 ‘적을 위로한 공양’이라고 설명하는 경우가 있지만, 한국에서는 침략의 참혹함을 보여 주는 장소로 받아들입니다."],
+ ["바로 옆 방광사와 도요쿠니 신사","히데요시는 교토에 동대사 대불보다 큰 대불을 세운 방광사를 지었습니다. 1614년 방광사 종에 새긴 글귀를 도쿠가와 가문이 문제 삼은 것이 오사카 전투의 구실이 되었다고 알려져 있습니다. 히데요시를 모신 도요쿠니 신사도 이 근처에 있습니다. 도쿠가와 막부 시기에 쇠퇴했다가 메이지 시대에 재건되었다고 합니다."],
+ ["양국의 기억 방식","같은 장소를 두고 일본과 한국의 설명이 다른 것은 기억의 방식이 다르기 때문입니다. 귀무덤 앞에서는 ‘누가 옳은가’보다 ‘무엇이 있었는가’를 먼저 확인하고 추모의 예의를 지키는 것이 좋습니다."]],
+ look:[
+ ["무덤 위 석탑과 안내판","봉분 위에 올린 석탑과 안내문을 천천히 읽어 보세요."],
+ ["도요쿠니 신사","히데요시를 신으로 모신 신사입니다. 장소의 의미를 비교해 볼 수 있습니다."],
+ ["방광사 터 일대","히데요시의 대불과 종 사건의 무대였습니다. 가이드에게 위치를 확인하세요."]],
+ terms:[["수급(首級)","전공을 증명하는 적의 목."],["정유재란","1597년 일본의 두 번째 조선 침공."],["공양(供養)","죽은 이의 넋을 위로하는 불교 의식."],["분로쿠·게이초의 역","일본에서 임진왜란·정유재란을 부르는 이름."],["도공","도자기 만드는 장인."]],
+ link:"임진왜란 때 끌려간 조선 도공들은 일본 도자기 발전에 큰 영향을 주었습니다. 예를 들어 이삼평은 규슈 아리타 자기의 시조로 알려져 있습니다. 전쟁의 상처 속에서 기술이 건너간 역사도 함께 알아 두세요. 이어서 4일차에 보는 오사카성이 히데요시의 본거지입니다."},
+
+"同志社大学":{
+ bg:[
+ ["니지마 조와 도시샤","니지마 조는 막부 말기에 미국으로 밀항해 공부하고 앰허스트 대학을 졸업한 뒤 귀국했습니다. 기독교 정신에 바탕한 사립학교를 교토에 세우려 했지만 불교 세력이 강한 교토에서 반발이 컸다고 합니다. 1875년 도시샤영학교가 시작되었습니다. ‘도시샤(同志社)’는 뜻을 같이하는 사람들의 모임이라는 뜻입니다."],
+ ["캠퍼스의 붉은 벽돌","이마데가와 캠퍼스에는 메이지 시대 서양식 붉은 벽돌 건물이 남아 있습니다. 채플, 클라크 기념관, 해리스 이화학관 같은 건물이 중요문화재로 지정되어 있다고 알려져 있습니다. 두 시인의 시비는 해리스 이화학관 서쪽 근처에 나란히 서 있다고 도시샤 자료가 소개합니다."],
+ ["정지용(1902~1950)","충북 옥천에서 태어나 휘문고보를 거쳐 1923년 도시샤 예과에 입학했고 영문학을 공부해 1929년에 졸업했습니다. 「향수」 「유리창」 「백록담」 같은 작품으로 알려진 시인입니다. 1950년 한국전쟁 중 행방불명되어 오랫동안 이름을 부를 수 없었다가 1988년 해금되었습니다. 교토의 가모가와(압천) 강가에서 쓴 시 「압천」이 시비에 새겨져 있습니다."],
+ ["윤동주(1917~1945) 연표","1917년 북간도 명동촌에서 태어났습니다. 같은 해 태어난 고종사촌 송몽규와 함께 자랐습니다. 1938년 연희전문에 입학했고 1941년 졸업하며 시집 발간을 추진했지만 뜻을 이루지 못했습니다. 친구 정병욱이 육필 원고를 보관해 해방 후인 1948년 유고시집 『하늘과 바람과 별과 시』가 나왔습니다. 1942년 일본 유학을 위해 창씨개명을 한 뒤 릿쿄대를 거쳐 도시샤 영문학과에 편입했습니다. 1943년 7월 체포되어 치안유지법 위반으로 1944년 징역 2년을 선고받았고 1945년 2월 16일 후쿠오카 형무소에서 숨졌습니다. 송몽규도 한 달 뒤 같은 곳에서 숨졌다고 알려져 있습니다."],
+ ["서시를 읽는 법","「서시」는 ‘죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를’로 시작합니다. 시에서 하늘·바람·별은 흔들리는 시대 속에서도 지키려는 양심과 사랑의 이미지입니다. 시비 앞에서는 시 전문을 천천히 읽어 보세요."],
+ ["치안유지법","1925년 일본이 제정한 법으로 국체(천황제)나 사유재산제를 부정하는 활동을 처벌했습니다. 식민지 조선에서는 독립운동을 탄압하는 도구로 쓰였습니다. 윤동주와 송몽규도 이 법으로 기소되었습니다."]],
+ look:[
+ ["두 시인의 시비","해리스 이화학관 서쪽 근처에 정지용·윤동주 시비가 있습니다. 시를 읽고 잠시 묵념해 보세요."],
+ ["붉은 벽돌 건물","채플과 클라크 기념관 등 메이지 시대 건물의 외관을 비교해 보세요."],
+ ["교정 분위기","교토고쇼와 상국사 가까이에 있는 대학가라 조용합니다. 학생 생활 공간입니다."],
+ ["가모가와(압천)","캠퍼스 인근 강으로 「압천」의 배경입니다. 시간이 허락하면 가이드에게 가능 여부를 물어보세요."]],
+ terms:[["치안유지법","1925년 제정. 식민지 독립운동 탄압에 쓰인 법."],["창씨개명","일제가 조선인에게 일본식 성씨를 강요한 정책(1940년 시행)."],["유고시집","저자 사후에 나온 시집."],["해금","금지되었던 작품·인물에 대한 제한 해제."],["압천(鴨川)","교토를 흐르는 가모가와의 한국식 독음."]],
+ link:"식민지 시대 한국 청년들에게 일본 유학은 근대 학문을 배우는 길이면서 차별과 감시를 마주하는 길이기도 했습니다. 정지용과 윤동주는 같은 도시에서 서로 다른 시기를 살며 모국어로 시를 썼습니다. 이 사실이 이번 탐방에서 ‘역사 속 개인’을 가장 가까이 만나는 장면일 수 있습니다."},
+
+"通天閣":{
+ bg:[
+ ["오사카의 지리 감각","오사카는 우메다 일대의 ‘기타(북)’, 난바·도톤보리·신사이바시의 ‘미나미(남)’로 나눕니다. 츠텐카쿠가 있는 신세카이는 미나미에서 조금 더 남쪽 서민 지역입니다. 호텔(난바)에서 지하철로 가까운 거리입니다."],
+ ["박람회와 신세카이","1903년 이 일대에서 내국권업박람회가 열렸고, 그 뒤 신세카이가 만들어졌습니다. 일본은 이후 1970년 오사카 만국박람회, 2025년 오사카·간사이 엑스포까지 박람회 도시로 이어졌습니다. 박람회는 신기술과 서양 문물을 대중에게 보여 주는 무대였습니다."],
+ ["빌리켄","빌리켄은 1908년 미국 예술가 플로렌스 프레츠가 디자인한 행운의 신으로 알려져 있고, 일본에는 1912년 신세카이 루나파크에 모셔졌다고 합니다. 발바닥을 문지르면 복이 온다고 하며 오사카 사람들에게 친근한 마스코트입니다."],
+ ["불빛 일기예보","탑 꼭대기 조명 색으로 다음날 날씨를 알려 줍니다. 흰색은 맑음, 주황은 흐림, 파랑은 비로 널리 소개됩니다."]],
+ look:[
+ ["탑 외관 전체","탑 바로 아래에서 올려다보는 것이 좋습니다. 1956년 재건한 탑의 철골 디자인을 보세요."],
+ ["빌리켄 상","탑과 주변 상점에서 빌리켄을 찾아보세요."],
+ ["탑 앞 거리","간판과 상점이 탑을 중심으로 모여 있습니다."]],
+ terms:[["박람회","산업·문화를 소개하는 대규모 행사."],["루나파크","1912년 신세카이에 만들어진 놀이공원. 뉴욕 코니아일랜드를 본뜸."],["빌리켄(ビリケン)","행운의 신 마스코트."],["미나미(南)","오사카 남부 번화가를 부르는 말."]],
+ link:""},
+
+"新世界":{
+ bg:[
+ ["서민 문화의 거리","신세카이는 노동자와 서민이 모이는 동네로 쿠시카츠 같은 값싸고 푸짐한 음식이 발달했습니다. 쿠시카츠는 꼬치에 튀김옷을 입혀 튀긴 음식으로, 1929년 이곳 가게가 원조 중 하나라는 이야기가 있습니다."],
+ ["쟌쟌요코초","츠텐카쿠 아래로 이어지는 골목으로 장기·바둑 도장, 쿠시카츠 가게, 오래된 극장이 있습니다. 이름은 샤미센 소리에서 왔다는 설이 있습니다."],
+ ["거칠다는 이미지와 안전","신세카이 남쪽은 서민·일용직 노동자가 많은 지역과 인접해 있어 밤에 혼자 다니면 불안하다는 이야기가 있습니다. 해가 진 뒤 골목은 일행과 함께 다니세요."],
+ ["쿠시카츠 예절","소스는 가게 공용입니다. 한 번 입에 댄 꼬치를 다시 담그면 안 됩니다(二度漬け禁止). 양배추는 소스를 뜨는 용도로 쓰라는 가게가 많습니다."]],
+ look:[
+ ["간판 거리","거대한 입체 간판과 네온이 모인 거리입니다. 오사카의 간판 문화를 볼 수 있습니다."],
+ ["쟌쟌요코초","오래된 골목과 장기 도장을 구경해 보세요."],
+ ["쿠시카츠 가게 줄","줄 서는 가게의 주문 방식과 소스 사용법을 확인해 보세요."]],
+ terms:[["쿠시카츠(串カツ)","꼬치 튀김."],["이중 담그기 금지","공용 소스에 한 번 먹은 꼬치를 다시 담그지 않는 규칙."],["코나몬(粉もん)","밀가루 반죽 음식(타코야키·오코노미야키)."]],
+ link:""},
+
+"北野異人館":{
+ bg:[
+ ["일본은 왜 개항했나","1853년 미국 페리 함대가 내항하자 일본은 1854년 화친조약을 맺었고 1858년 미국·영국·프랑스·러시아·네덜란드와 통상조약을 맺었습니다. 이 조약으로 요코하마·나가사키·니가타·효고(고베) 등이 개항지가 되었습니다. 고베는 1868년 1월 1일(양력)에 개항했습니다."],
+ ["거류지란","외국인이 살고 무역할 수 있게 일본 정부가 지정한 구역입니다. 외국인은 거류지 안에서 영사의 재판을 받는 치외법권을 누렸습니다. 고베 거류지는 1868년 열렸고 1899년 조약 개정으로 폐지되었습니다."],
+ ["기타노로 이어진 이유","거류지 밖에서도 외국인이 살 수 있게 되자 무역상·선교사들은 항구가 내려다보이는 기타노 언덕에 집을 지었습니다. 이 집들을 ‘이진칸’이라 불렀습니다. 베란다, 박공지붕, 굴뚝 같은 서양식 요소를 일본 목조 건축 기술로 지었습니다."],
+ ["풍향계의 집과 비늘의 집","풍향계의 집은 벽돌 외벽의 독일식 저택이고 지붕 위 닭 모양 풍향계가 이름의 유래입니다. 비늘의 집은 천연 슬레이트 외벽이 물고기 비늘 같다고 해서 붙은 이름입니다. 입장료가 필요한 곳이 많습니다."],
+ ["고베 문화","서양 문물이 먼저 들어온 항구라 빵·커피·양과자·재즈 같은 문화가 빨리 자리 잡았다고 합니다. 고베 하면 떠올리는 세련된 이미지의 바탕입니다."]],
+ look:[
+ ["풍향계의 집 외관","붉은 벽돌과 뾰족한 지붕, 꼭대기 닭 풍향계를 찾아보세요."],
+ ["언덕에서 본 항구","경사를 올라 뒤돌아보면 고베 시내와 바다가 보입니다."],
+ ["골목과 가로수길","이진칸 사이 골목과 서양식 대문을 구경해 보세요."]],
+ terms:[["이진칸(異人館)","외국인이 살던 서양식 주택."],["거류지(居留地)","외국인 거주·무역 지정 구역."],["치외법권","외국인이 자국 법으로 재판받는 권리."],["개항","외국과 교역을 위해 항구를 여는 것."],["박공지붕","삼각형 모양의 지붕."]],
+ link:"한국은 1876년 강화도 조약으로 부산 등을 개항했습니다. 일본이 서양에 의해 열린 뒤 한국을 강제로 개항시킨 흐름과 비교해 보세요. 인천 개항장에도 일본·청 조계지가 만들어졌습니다."},
+
+"ハーバーランド":{
+ bg:[
+ ["고베항의 오랜 역사","고베 일대는 고대부터 항구였습니다. 12세기 후반 타이라노 기요모리가 이곳 항구를 정비해 송과 무역을 확대했고, 1180년에는 잠시 후쿠하라교로 도읍을 옮긴 적도 있습니다. 기요모리의 아들 시게히라가 같은 해 동대사를 불태운 인물입니다. 오늘 일정이 동대사에서 고베로 이어진다는 점이 흥미롭습니다."],
+ ["근대 개항과 재개발","1868년 고베항이 열려 일본을 대표하는 무역항이 되었습니다. 1982년 옛 철도 화물역이 폐지되자 그 부지에 1992년 하버랜드가 만들어졌습니다."],
+ ["한신·아와지 대지진","1995년 1월 17일 새벽 규모 7.3의 지진이 일어나 약 6,400명이 사망했습니다. 항구가 심하게 부서져 한동안 기능이 멈췄고 이후 복구되었습니다. 인근 메리켄 파크에는 부서진 부두 일부를 그대로 보존한 메모리얼 파크가 있습니다."],
+ ["바다와 도시 야경","고베 포트 타워(1963)와 대관람차가 대표 풍경입니다. 12월은 바람이 차고 해가 일찍 지니 저녁 시간대에는 방한이 필요합니다."]],
+ look:[
+ ["메리켄 파크 지진 메모리얼","부서진 부두 일부를 보존한 곳입니다. 지진의 힘을 직접 확인할 수 있습니다."],
+ ["고베 포트 타워","붉은 철탑으로 고베의 상징입니다."],
+ ["바다를 따라 걷기","산책로 끝에서 항구와 대관람차를 한 번에 볼 수 있습니다."]],
+ terms:[["재개발","낡은 지역을 새로 정비하는 일."],["화물역","짐 싣는 철도역."],["메모리얼 파크","재난을 기억하기 위해 보존한 공원."],["타이라노 기요모리","12세기 후반 무사 정권의 우두머리, 고베 항구 정비."]],
+ link:""},
+
+"モザイク":{
+ bg:[
+ ["하버랜드의 구성","하버랜드는 쇼핑·식당·극장·산책로가 모인 복합 지구입니다. 모자이크는 그중 바다 쪽 데크 중심의 상업 구역입니다. 바다 쪽 광장에서 고베 항을 바라보며 쉬는 코스가 일반적입니다."],
+ ["겨울 방문 팁","고베의 12월 말 일몰은 오후 5시 전후입니다. 해가 지기 전에 바다 풍경을, 해가 진 뒤에 야경을 볼 수 있습니다. 바닷바람이 강하니 목도리와 장갑이 필요합니다."],
+ ["연말 분위기","일본은 12월 말까지 연말 장식과 일루미네이션을 하는 곳이 많습니다. 다만 상점 운영 시간은 달라질 수 있습니다."]],
+ look:[
+ ["바다 쪽 데크","사진 찍기 좋은 자리입니다."],
+ ["대관람차","탑승은 별도 요금이고 일정에 포함되어 있지 않습니다."],
+ ["상점가","기념품·잡화를 볼 수 있습니다. 집합 시간 확인이 우선입니다."]],
+ terms:[["모자이크","여러 조각을 모아 하나의 그림을 만드는 기법. 이름의 유래는 현장에서 확인."],["데크","바닥 마루가 깔린 산책 공간."]],
+ link:""},
+
+"南京町":{
+ bg:[
+ ["일본의 3대 차이나타운","요코하마(1859년 개항 이후), 나가사키(1689년 당인저택 이후 중국인 거주), 고베(난킨마치)를 일본 3대 차이나타운이라 부릅니다. ‘난킨(南京)’은 옛 일본에서 중국을 가리키던 말로, 땅콩을 ‘난킨마메’라고 하는 것도 같은 뿌리입니다."],
+ ["왜 고베에 중국인이 모였나","1868년 개항 후 광둥·푸젠 등지 상인이 무역을 하러 왔습니다. 일본과 조약을 맺지 않은 청나라 사람들은 거류지에 살지 못해 인근에 모여 살았다고 설명됩니다. 이들이 식료품·잡화를 팔며 상권을 이루었습니다."],
+ ["거리 구조","동쪽 입구 ‘장안문’, 서쪽 입구 ‘서안문’, 남쪽 ‘해영문’이 있고 중앙에 중국식 정자가 있는 광장이 있습니다. 길이는 길지 않아 천천히 걸어도 짧은 시간에 돌아볼 수 있습니다."],
+ ["음식","부타망(豚まん)은 큼직한 돼지고기 찐빵입니다. 거리에는 샤오롱바오, 탕후루, 참깨 경단 가게도 많습니다. 고베 부타망은 노포가 유명하지만 가게마다 줄이 길 수 있으니 점심 시간과 비교해 판단하세요."],
+ ["연말·설","난킨마치의 큰 행사는 음력 설(춘절)에 열립니다. 2027년 춘절은 2월이라 이번 일정과는 맞지 않습니다."]],
+ look:[
+ ["장안문","붉은 대문과 장식이 입구의 상징입니다."],
+ ["중앙 광장의 정자","중국식 정자 모양의 쉼터입니다."],
+ ["가게 앞 먹거리","가게 앞에서 먹고 쓰레기는 가게에 돌려주거나 지정 장소에 버립니다."]],
+ terms:[["화교","해외에 사는 중국계 사람들."],["난킨(南京)","옛 일본에서 중국을 가리킨 말."],["부타망(豚まん)","돼지고기 찐빵."],["차이나타운","중국계 이주민이 모인 거리."]],
+ link:"인천 차이나타운도 1884년 청나라 조계지에서 시작했습니다. 한일 모두 개항 뒤 화교 거리가 생긴 점을 비교해 보세요. 항구 도시는 외부 문화가 들어오는 문이었습니다."},
+
+"道頓堀":{
+ bg:[
+ ["물의 도시 오사카","오사카는 강과 운하가 많아 ‘물의 도시(水の都)’로 불렀고, 에도 시대에는 ‘808개의 다리(八百八橋)’라는 표현이 있을 만큼 다리가 많았습니다. 전국 물자가 배로 모였기 때문에 물류와 상업이 발달했습니다."],
+ ["도톤보리의 성립","상인 도톤이 1612년경 운하를 파기 시작했고, 1615년 오사카 전투로 도톤이 죽은 뒤에도 공사가 이어져 완성되었다고 전해집니다. 강 이름이 도톤의 이름에서 왔습니다."],
+ ["극장 거리","에도 시대에는 강변에 가부키와 인형극(분라쿠) 극장이 있었습니다. 분라쿠의 다케모토좌는 1684년 도톤보리에서 문을 열었다고 알려져 있습니다. 극장 앞에 음식점과 찻집이 생기며 먹는 문화가 커졌습니다."],
+ ["구이다오레와 코나몬","‘구이다오레(食い倒れ)’는 먹다가 재산을 탕진한다는 뜻으로 오사카의 먹는 즐거움을 가리킵니다. 타코야키·오코노미야키처럼 밀가루 반죽으로 만든 음식을 ‘코나몬’이라 부르며 오사카의 대표 음식입니다."],
+ ["간판들","글리코 러닝맨 간판은 1935년 처음 설치되었고 현재는 6대(2014년 LED)입니다. 게 모양 가니도라쿠 간판은 1960년대 시작된 가게의 상징이라고 알려져 있습니다. 쿠이다오레 타로 인형도 오사카의 마스코트입니다."],
+ ["에비스바시와 1985년","1985년 한신 타이거스가 우승하자 팬들이 에비스바시에서 도톤보리 강으로 뛰어든 일이 유명합니다. 이때 커널 샌더스 인형이 빠져 ‘저주’가 생겼다는 이야기가 야구 팬 사이에서 전해집니다."]],
+ look:[
+ ["에비스바시와 글리코 간판","다리 위는 매우 혼잡하니 사진은 비켜서 찍으세요."],
+ ["가니도라쿠의 게","움직이는 게 모양 간판이 입구에 달려 있습니다."],
+ ["도톤보리 강변 산책로","강변 계단을 따라 걸으며 간판 야경을 보세요."],
+ ["호젠지 요코초","도톤보리 남쪽 골목으로 이끼 낀 부동명왕상이 있습니다. 시간이 허락하면 들러 보세요."]],
+ terms:[["구이다오레(食い倒れ)","먹다가 망한다는 뜻. 먹는 데 돈을 아끼지 않는 오사카 문화."],["코나몬(粉もん)","밀가루 음식(타코야키·오코노미야키)."],["분라쿠","일본 전통 인형극."],["가부키","일본 전통 연극."],["수도(水の都)","물의 도시, 오사카의 별명."]],
+ link:""},
+
+"心斎橋":{
+ bg:[
+ ["‘천하의 부엌’ 오사카","에도 시대 전국의 쌀과 특산물이 오사카로 모여 팔렸습니다. 각 번의 창고 저택(구라야시키)이 강변에 늘어섰고 1730년 공인된 도지마 쌀시장에서는 쌀 증서 거래가 이루어졌습니다. 이것이 세계 최초의 선물 거래 중 하나라고 불립니다."],
+ ["오사카 상인 정신","‘장사는 소 침처럼 길게(商いは牛のよだれ)’라는 속담은 서두르지 않고 끈기 있게 이어 가는 장사를 뜻합니다. 근검, 신용, 실리를 중요하게 여겼다고 설명됩니다. 정치 중심 에도와 경제 중심 오사카의 차이를 비교해 보세요."],
+ ["신사이바시의 변화","에도 시대 다리 주변에 포목점·약종상이 모였고 근대에는 백화점과 양장점이 들어섰습니다. ‘신사이부라(신사이바시를 어슬렁)’라는 말도 이 거리에서 나왔습니다. 오늘날에는 드럭스토어·기념품 가게·패션 가게가 이어집니다."],
+ ["면세 쇼핑 규칙","자료에 따르면 같은 매장·같은 날 세전 합계 5,000엔 이상이어야 하고, 2026년 11월 1일부터는 세금을 포함해 결제한 뒤 출국 시 세관에서 반출 확인을 받으면 환급되는 방식입니다. 위탁할 면세품은 위탁 전에 세관 확인을 받아야 합니다. 여권을 지참하세요."]],
+ look:[
+ ["아케이드 거리","지붕이 덮인 약 580m 상점가입니다. 비가 와도 걷기 편합니다."],
+ ["다이마루 신사이바시점 본관","근대 건축 외관을 한 번 올려다보세요."],
+ ["다리 이름 찾아보기","도톤보리 쪽에 신사이바시라는 이름의 다리가 있습니다. 거리의 기원입니다."]],
+ terms:[["천하의 부엌(天下の台所)","오사카의 별명."],["구라야시키(蔵屋敷)","각 번이 오사카에 둔 창고 겸 사무소."],["도지마 쌀시장","1730년 공인된 쌀 거래 시장."],["신사이부라","신사이바시를 어슬렁거린다는 뜻."]],
+ link:""},
+
+"大阪城":{
+ bg:[
+ ["히데요시는 누구인가","도요토미 히데요시는 오와리의 낮은 신분 출신으로 오다 노부나가의 가신이 되어 성장했습니다. 1582년 노부나가가 혼노지의 변으로 죽은 뒤 후계 싸움에서 승리해 1585년 간파쿠가 되었고, 1590년 일본 대부분을 통일했습니다. 1591년 자리를 양위한 뒤 ‘태합(太閤)’이라 불렀습니다."],
+ ["왜 이 땅에 성을 지었나","오사카성 터에는 정토진종 본산인 이시야마 혼간지가 있었습니다. 노부나가와 혼간지는 1570년부터 10년 가까이 전쟁을 벌였습니다(이시야마 전쟁). 그 터를 차지한 히데요시는 1583년 이곳에 성을 쌓기 시작했습니다. 교통과 물류의 중심지라는 점이 성 입지에 큰 영향을 주었다고 합니다."],
+ ["오사카성 구조와 천수각","성은 중심부 혼마루를 안쪽 해자와 바깥 해자가 둘러싸는 구조입니다. 현재 천수각은 1931년 복원한 건물로 외관 5층, 내부 8층입니다. 히데요시 시대 천수각을 참고했지만 석축은 도쿠가와 시대에 쌓은 것이라는 설명이 있습니다."],
+ ["임진왜란과의 관계","히데요시는 1592년 조선을 침공하며 ‘명나라 정복’을 내세웠습니다. 총지휘를 위해 규슈 히젠의 나고야성에 본진을 두었고 오사카성에서 통치와 명령을 이어 갔습니다. 이 전쟁은 한국에서는 임진왜란·정유재란, 일본에서는 분로쿠·게이초의 역이라고 부릅니다."],
+ ["오사카 전투와 도요토미 가문의 멸망","1598년 히데요시가 죽은 뒤 1603년 에도 막부가 열렸습니다. 1614년 겨울 전투 뒤 외해자가 메워졌고, 1615년 여름 전투에서 성이 함락되며 히데요시의 아들 히데요리와 모친 요도도노가 자결했습니다. 이로써 도요토미 가문은 멸망했습니다."],
+ ["이후의 성","도쿠가와 막부는 성을 완전히 다시 쌓았고 1665년 낙뢰로 천수각이 불탄 뒤 복원되지 않았습니다. 1931년 시민 기부로 천수각이 복원되었고, 1945년 공습으로 주변이 피해를 입었습니다. 이후 1997년 대규모 개수로 현재의 모습이 되었습니다."]],
+ look:[
+ ["오테몬과 센간야구라","정문 오테몬을 지나 센간야구라(망루)를 올려다보세요. 성의 방어를 상상할 수 있습니다."],
+ ["사쿠라몬의 타코이시","사쿠라몬 안쪽에 있는 거대한 돌입니다. 무게는 자료에 따라 108~130톤으로 다릅니다."],
+ ["석축의 각인","돌마다 다이묘의 표식이 새겨져 있습니다. 어떤 영주가 어느 구간을 담당했는지 알 수 있습니다."],
+ ["천수각 외관","검은 판벽과 금장식이 인상적입니다. 일정은 외관 관람입니다."],
+ ["해자","바깥 해자와 안쪽 해자의 폭을 비교하며 걸어 보세요."]],
+ terms:[["천수각(天守閣)","성의 중심 건물."],["혼마루(本丸)","성의 가장 안쪽 중심 구역."],["해자(堀)","성 둘레에 판 물길."],["다이묘(大名)","영지를 가진 영주."],["간파쿠(関白)","천황을 보좌하는 최고 직책."],["태합(太閤)","간파쿠 자리를 물려준 사람의 존칭."],["각인(刻印)","석재에 새긴 표식."]],
+ link:"귀무덤에서 본 임진왜란의 상처를 이 성에서 이어 보세요. 히데요시가 이 성에서 한반도를 향해 어떤 결정을 내렸는지, 그 결과가 한국과 일본, 도요토미 가문 모두에게 어떻게 이어졌는지 생각해 보세요."}
+};
+
+const FIGS={
+"東大寺":`<svg viewBox="0 0 320 150" role="img" aria-label="대불전 정면 11칸과 7칸 비교" style="width:100%;height:auto">
+<text x="28" y="16" font-size="12" fill="#1d2433">창건 당시 · 정면 11칸</text>
+<rect x="28" y="22" width="264" height="36" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+${Array.from({length:10},(_,i)=>`<line x1="${52+i*24}" y1="22" x2="${52+i*24}" y2="58" stroke="#1d2433"/>`).join("")}
+<text x="28" y="84" font-size="12" fill="#1d2433">현재 · 정면 7칸 (1709년 재건)</text>
+<rect x="196" y="90" width="96" height="36" fill="none" stroke="#b3261e" stroke-dasharray="4 3"/>
+<rect x="28" y="90" width="168" height="36" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+${Array.from({length:6},(_,i)=>`<line x1="${52+i*24}" y1="90" x2="${52+i*24}" y2="126" stroke="#1d2433"/>`).join("")}
+<text x="244" y="142" font-size="11" fill="#b3261e" text-anchor="middle">줄어든 부분</text>
+</svg>`,
+"清水寺":`<svg viewBox="0 0 320 200" role="img" aria-label="청수사 무대의 가케즈쿠리 구조" style="width:100%;height:auto">
+<polygon points="0,200 0,70 96,70 106,110 118,200" fill="#cfd6df" stroke="#566074"/>
+<polygon points="6,30 96,30 110,50 0,50" fill="#b3261e" opacity=".85"/>
+<rect x="8" y="50" width="96" height="20" fill="#fff" stroke="#1d2433"/>
+<rect x="70" y="66" width="200" height="8" fill="#23406b"/>
+<rect x="118" y="74" width="8" height="120" fill="#1d2433"/><rect x="162" y="74" width="8" height="120" fill="#1d2433"/>
+<rect x="206" y="74" width="8" height="120" fill="#1d2433"/><rect x="250" y="74" width="8" height="120" fill="#1d2433"/>
+<rect x="116" y="110" width="144" height="5" fill="#b3261e"/><rect x="116" y="150" width="144" height="5" fill="#b3261e"/>
+<line x1="0" y1="194" x2="320" y2="194" stroke="#566074"/>
+<text x="272" y="62" font-size="11" fill="#1d2433">무대 마루</text>
+<text x="262" y="110" font-size="11" fill="#b3261e">가로 보</text>
+<text x="262" y="148" font-size="11" fill="#b3261e">(끼워 맞춤)</text>
+<text x="128" y="132" font-size="11" fill="#1d2433" stroke="#fff" stroke-width="3" paint-order="stroke">느티나무 기둥</text>
+<text x="12" y="46" font-size="11" fill="#fff">본당</text>
+<text x="12" y="120" font-size="11" fill="#1d2433">절벽</text>
+<text x="272" y="188" font-size="11" fill="#566074">골짜기</text>
+</svg>`
+};
+const FIGCAP={
+"東大寺":"개념도: 칸 폭을 같게 그린 비교입니다(실제 칸 폭은 다를 수 있음). 11칸에서 7칸으로 줄어 정면 폭이 약 3분의 2 정도가 되었습니다.",
+"清水寺":"개념도: 절벽 위에 기둥을 세우고 가로 보로 엮어 무대를 받치는 가케즈쿠리 구조입니다(실제 기둥 수·배치와 다름)."
+};
+
+const BASICS=[
+["일본사 한눈에 + 이번 탐방지",`<dl class="tlist">
+<dt>아스카<br><small>~710</small></dt><dd>불교 수용. 백제 등 한반도에서 온 승려·기술자의 영향이 큽니다.</dd>
+<dt>나라<br><small>710~794</small></dt><dd>헤이조쿄(나라)가 수도. <b>동대사·나라공원</b></dd>
+<dt>헤이안<br><small>794~1185</small></dt><dd>교토 천도. 귀족 문화. <b>청수사</b>가 관음 신앙의 중심으로 성장</dd>
+<dt>가마쿠라<br><small>1185~1333</small></dt><dd>무사 정권 시작. 불탄 동대사가 중겐·운케이 등으로 재건됨</dd>
+<dt>무로마치·전국<br><small>1336~1573</small></dt><dd>오닌의 난(1467~77) 이후 전국 시대. 1567년 동대사 대불전 소실</dd>
+<dt>아즈치모모야마<br><small>1573~1603</small></dt><dd>노부나가·히데요시의 천하 통일. <b>오사카성</b> 축성(1583), <b>임진왜란</b>·<b>귀무덤</b></dd>
+<dt>에도<br><small>1603~1868</small></dt><dd>도쿠가와 막부. 오사카는 상업 중심. <b>도톤보리·신사이바시</b>. 청수사 본당(1633)·동대사 대불전(1709) 재건. 조선통신사 교류</dd>
+<dt>메이지~<br><small>1868~</small></dt><dd>개항·근대화. <b>고베</b> 개항(1868), <b>도시샤</b> 설립(1875), 폐불훼석</dd>
+<dt>한국 시선<br><small>1910~1945</small></dt><dd>식민지 시기. <b>윤동주·정지용</b>의 유학과 시</dd>
+</dl><p class="muted">시대 구분은 학설에 따라 몇 년씩 차이가 납니다.</p>`],
+["간사이 개략도",`<svg viewBox="0 0 340 270" role="img" aria-label="간사이 개략도" style="width:100%;height:auto">
+<rect width="340" height="270" rx="10" fill="#f7f9fb" stroke="#cfd6df"/>
+<polygon points="0,150 40,145 84,160 128,196 168,222 196,270 0,270" fill="#c9dae8"/>
+<text x="20" y="250" font-size="11" fill="#23406b">오사카만</text>
+<line x1="140" y1="150" x2="190" y2="52" stroke="#23406b" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="140" y1="150" x2="60" y2="118" stroke="#b3261e" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="110" y1="232" x2="230" y2="170" stroke="#1d2433" stroke-width="2"/>
+<circle cx="190" cy="52" r="9" fill="#23406b"/><text x="204" y="56" font-size="13" fill="#1d2433">교토</text>
+<circle cx="140" cy="150" r="11" fill="#b3261e"/><text x="156" y="154" font-size="13" fill="#1d2433">오사카(호텔)</text>
+<circle cx="230" cy="170" r="9" fill="#1d2433"/><text x="244" y="174" font-size="13" fill="#1d2433">나라</text>
+<circle cx="60" cy="118" r="9" fill="#b3261e"/><text x="12" y="106" font-size="13" fill="#1d2433">고베</text>
+<rect x="102" y="224" width="16" height="16" fill="#1d2433"/><text x="124" y="238" font-size="12" fill="#1d2433">간사이공항</text>
+<text x="190" y="20" font-size="11" fill="#566074">북쪽 ↑</text>
+</svg><p class="muted">개략도(축척 아님). 실선 1일차(공항→나라), 파란 점선 2일차(교토), 붉은 점선 3일차(고베). 오사카에서 교토·나라·고베까지 각각 대략 30~50km 안팎입니다.</p>`],
+["신사와 사찰, 참배 예절",`<p class="hist">일본에서는 신도의 신을 모시는 곳이 <b>신사(神社)</b>, 불교 사찰이 <b>절(寺)</b>입니다. 신사는 입구에 <b>토리이(鳥居)</b>가 있고 절은 <b>산문(山門)</b>이 있어 구별합니다. 메이지 정부가 1868년 신불분리령을 내리기 전까지는 두 신앙이 섞여 있었습니다(신불습합). 이번 일정에서 신사는 도요쿠니 신사·지슈 신사·가스가타이샤이고 대부분은 절입니다.</p>
+<h4>절에서</h4><ul><li>산문 앞에서 가볍게 인사하고 들어갑니다.</li><li>손을 씻고 입을 헹구는 ‘데미즈야’가 있으면 이용합니다(입은 물을 삼키지 말고 뱉기).</li><li>본당 앞에서 박수 치지 않고 합장해 조용히 기도합니다.</li><li>향 연기는 몸에 쐬면 좋다는 풍습이 있습니다.</li></ul>
+<h4>신사에서</h4><ul><li>토리이 앞에서 가볍게 인사합니다.</li><li>길 한가운데는 신이 지나는 길이라 가장자리로 걷습니다.</li><li>사전함에 동전을 넣고 <b>두 번 절, 두 번 박수, 한 번 절</b>(二拝二拍手一拝)하는 것이 일반적입니다(신사마다 다를 수 있음).</li></ul>
+<h4>공통</h4><ul><li>불상·신체(神体)를 향해 큰 소리로 말하지 않기</li><li>촬영 금지 표지 확인</li><li>줄을 새치기하지 않기</li></ul>`],
+["한반도와 일본: 이번 탐방과 만나는 장면",`<ul class="flow">
+<li><b>6세기</b> 백제 성왕이 불상·경전을 일본 조정에 전했다고 합니다(538년 또는 552년). 일본 불교의 시작을 말하는 대표 장면입니다.</li>
+<li><b>8세기</b> 백제계 도래인의 후손이 동대사 대불 주조에 참여했다는 전승, 752년 신라 사절단 방문. <b>동대사</b></li>
+<li><b>1592~1598</b> 임진왜란·정유재란. 코·귀 무덤, 도공 포로, 히데요시. <b>귀무덤·오사카성</b></li>
+<li><b>1607~1811</b> 조선통신사가 12차례 일본에 파견되어 오사카를 거쳐 교토·에도로 향했습니다. 전쟁 뒤 이어진 평화 외교였습니다.</li>
+<li><b>1876</b> 강화도 조약으로 한국이 개항했습니다. 일본이 서양에 열린 뒤 한국을 강제로 연 사건입니다. <b>고베 개항(1868)</b>과 비교</li>
+<li><b>1910~1945</b> 식민지 시기. 정지용·윤동주의 유학. <b>도시샤대학</b></li></ul>`],
+["연말연시 일본(12/29~1/3)",`<p class="hist">일본은 12월 29일부터 1월 3일까지 관공서가 쉬고, 많은 상점·시설이 휴무하거나 시간을 줄입니다. 이번 일정은 12/28~12/31이라 일부 시설이 문을 닫았을 수 있으니 가이드의 안내를 따르세요.</p>
+<ul><li><b>12/31 오미소카(大晦日)</b> 한 해 마지막 날. 집을 대청소(오오소지)하고, 장수를 기원하며 <b>도시코시 소바</b>를 먹습니다.</li>
+<li><b>제야의 종(除夜の鐘)</b> 자정 전후 절에서 108번 종을 칩니다. 사람의 번뇌가 108가지라는 불교 관념에서 비롯되었다고 합니다.</li>
+<li><b>하쓰모데(初詣)</b> 새해 첫 참배. 1/1~1/3 신사·절에 사람이 몰립니다.</li>
+<li><b>오세치</b>(설 요리), <b>오토시다마</b>(세뱃돈) 같은 풍습이 있습니다.</li></ul>`],
+["일본 현지 매너 한 장",`<ul>
+<li>길과 계단은 <b>좌측통행</b>이 기본입니다. 오사카 지하철·역 에스컬레이터는 보통 <b>오른쪽에 서고 왼쪽을 비웁니다</b>(도쿄와 반대).</li>
+<li>길거리에 쓰레기통이 적습니다. 쓰레기는 가방에 넣어 숙소·가게에서 버립니다.</li>
+<li>걸어 다니며 먹는 것은 매너에 어긋납니다. 가게 앞이나 지정된 곳에서 먹습니다.</li>
+<li>대중교통에서는 통화를 하지 않고 소리를 줄입니다.</li>
+<li>팁 문화가 없습니다. 식당에서 따로 주지 않습니다.</li>
+<li>신발을 벗는 곳(다다미 식당·사찰 일부)에서는 양말 상태를 확인하세요.</li>
+<li>줄은 가게·택시·엘리베이터 모두 순서를 지킵니다.</li></ul>`],
+["용어 사전",`<dl class="terms">
+<dt>천황(天皇)</dt><dd>일본의 왕. 고대·근대에는 실권을 가졌고 중세·근세에는 막부가 실권을 가졌습니다.</dd>
+<dt>쇼군(将軍)·막부</dt><dd>무사 정권의 우두머리와 그 정부. 가마쿠라·무로마치·에도 막부가 있습니다.</dd>
+<dt>다이묘(大名)</dt><dd>영지(번)를 다스리는 영주.</dd>
+<dt>간파쿠·태합</dt><dd>천황을 보좌하는 최고 직책과, 그 자리를 물려준 사람의 존칭. 히데요시가 대표.</dd>
+<dt>도래인(渡来人)</dt><dd>한반도·중국에서 건너와 기술과 문물을 전한 사람들.</dd>
+<dt>가람·본당</dt><dd>사찰의 건물 전체와 중심 건물.</dd>
+<dt>천수각·해자</dt><dd>성의 중심 건물과 성을 둘러싼 물길.</dd>
+<dt>폐불훼석</dt><dd>메이지 초기의 불교 억압. 많은 사찰이 피해를 입었습니다.</dd>
+<dt>국보·중요문화재</dt><dd>일본 문화재 보호법의 국가 지정 문화재. 중요문화재 중 특히 가치가 높은 것이 국보입니다.</dd>
+<dt>세계유산</dt><dd>유네스코가 지정한 인류 공동의 유산. 청수사·동대사는 각각 ‘고도 교토’·‘고도 나라’의 문화재.</dd>
+<dt>개항·거류지</dt><dd>외국과 교역하려고 항구를 열고 외국인 거주 구역을 만든 것.</dd>
+<dt>신불습합</dt><dd>신도와 불교가 섞여 믿어진 것.</dd>
+</dl>`]
+];
+
+/* ===== 가이드 멘트 + 예상 질문 ===== */
+const GUIDE={
+"東大寺":{
+ script:[
+ "여러분, 지금 서 계신 곳은 1,300년 전 일본의 수도였던 나라입니다. 동대사는 쇼무 천황이 불교의 힘으로 나라를 하나로 묶으려고 세운 사찰이고, 오늘 가장 큰 볼거리는 대불전 안의 노사나불, 흔히 ‘나라의 대불’이라 부르는 불상입니다.",
+ "이야기는 735년 천연두 대유행에서 시작합니다. 전염병으로 정권의 핵심 인물들이 죽고 반란까지 일어나자 쇼무 천황은 수도를 여러 번 옮기다 결국 나라로 돌아옵니다. 그리고 743년, 뜻을 모은 백성의 힘으로 거대한 불상을 만들자는 조칙을 내립니다. 752년 대불 개안 공양에는 중국과 인도, 신라에서 온 사람들도 참석했다고 전해집니다.",
+ "하지만 지금 보시는 대불전은 그때 건물이 아닙니다. 두 번 불탔어요. 1180년 겐페이 전쟁 때, 그리고 1567년 전국 시대 전투 때입니다. 지금 건물은 1709년에 다시 지은 것이고, 처음보다 폭이 약 3분의 2로 줄었는데도 세계 최대급 목조 건축입니다.",
+ "들어가시면 세 가지를 찾아보세요. 첫째 남대문의 금강역사상, 둘째 대불 뒤쪽 기둥의 구멍, 셋째 대불의 크기와 비교한 사람의 크기입니다. 그리고 하나만 더 말씀드리면, 이 절의 대불 제작에는 백제계 도래인의 후손이 참여했다고 전해지고 신라 사절단도 같은 시기에 왔습니다. 동대사는 일본만의 절이 아니라 동아시아가 만든 절입니다."],
+ qa:[
+ ["대불은 왜 이렇게 큰가요?","불교로 나라의 안정을 바라던 쇼무 천황이 ‘모두의 힘으로 만든 거대한 부처’를 나라의 상징으로 삼으려 했기 때문입니다. 화엄 사상에서는 노사나불이 온 세계를 비추는 중심 부처입니다."],
+ ["대불은 원래 모습 그대로인가요?","아닙니다. 두 번의 화재로 크게 손상되어 일부만 8세기 원형이 남아 있고, 몸통과 머리는 중세·근세에 다시 만든 부분이 많습니다. 대불전도 1709년 재건이며 규모가 줄었습니다."],
+ ["왜 사슴이 이렇게 많죠?","가스가타이샤의 신이 사슴을 타고 왔다는 전승 때문에 사슴을 신의 사자로 보호해 왔습니다. 지금도 국가 천연기념물입니다."],
+ ["입장료를 내야 하나요?","대불전 내부는 입장료가 필요합니다. 금액은 현장 안내를 확인하세요."]]},
+
+"奈良公園":{
+ script:[
+ "이곳은 나라 공원입니다. 1880년에 공원이 되었지만 사슴과 사찰의 역사는 그보다 훨씬 오래되었습니다.",
+ "사슴이 이렇게 많은 이유는 신앙에 있습니다. 가스가타이샤에 모신 신이 사슴을 타고 이 땅에 왔다는 전승이 있어서 사슴은 ‘신의 사자’로 보호받았고, 에도 시대에는 사슴을 죽이면 무거운 벌을 받았다고 전해집니다.",
+ "공원 안에는 동대사, 고후쿠지, 가스가타이샤 같은 세계유산이 모여 있는데, 메이지 시대에 불교를 억압하는 폐불훼석으로 사찰 땅이 정리되면서 공원이 되었습니다. 그러니까 이 풍경은 자연 그대로가 아니라 역사가 만든 풍경이에요.",
+ "사슴에게 센베이를 줄 때는 꼭 전용 센베이만 주세요. 센베이를 들고 있으면 사슴이 몰려드니 허리 아래로 들지 말고, 다 줬으면 손바닥을 펴서 보여 주세요. 사슴은 야생동물이라 뒤에서 만지거나 새끼 곁에 가지 마세요."],
+ qa:[
+ ["사슴이 사람을 무나요?","물거나 들이받을 수 있습니다. 먹이를 들고 있으면 흥분하니 센베이를 숨기거나 빨리 주고 손을 펴 보여 주세요."],
+ ["센베이는 어디서 사나요?","공원 안 노점에서 팝니다. 사람이 먹는 과자나 빵을 주지 마세요."],
+ ["고후쿠지 오층탑은 얼마나 높은가요?","약 50m로 일본에서 두 번째로 높은 목탑으로 알려져 있습니다."]]},
+
+"清水寺":{
+ script:[
+ "여러분, 교토에서 가장 유명한 절 중 하나인 청수사입니다. 이름의 ‘청수’는 맑은 물이라는 뜻으로 본당 아래에서 흐르는 오토와 폭포의 물에서 왔습니다.",
+ "청수사는 778년에 시작된 것으로 알려져 있고 지금의 본당은 1633년 도쿠가와 이에미쓰가 다시 지은 것입니다. 794년 수도가 교토로 오기 전부터 이 산기슭에서 관음을 모셔 왔습니다.",
+ "여러분이 보실 ‘무대’는 사실 관음에게 춤과 음악을 바치는 봉납 무대였습니다. 절벽 위에 느티나무 기둥을 가로 보로 엮어 세우는 가케즈쿠리 공법인데, 못을 쓰지 않는다고 흔히 말하지만 보강 철물이 전혀 없는 건 아니라는 설명도 있어요.",
+ "에도 시대에는 소원을 빌며 이 무대에서 뛰어내린 사람이 234~235건 기록되어 있고 약 85%가 살아남았다고 전해집니다. ‘기요미즈 무대에서 뛰어내린다’는 일본 속담이 여기서 나왔어요. 지금은 금지입니다.",
+ "시간이 되면 본당 맞은편에서 무대 전체를 올려다보시고, 오토와 폭포에서는 세 줄기 중 하나를 골라 한 번만 마셔 보세요. 그리고 이 길 북쪽 가까이에 있는 귀무덤이 다음 일정입니다."],
+ qa:[
+ ["정말 못을 하나도 안 쓰나요?","주요 구조는 못 없이 끼워 맞추는 공법으로 알려져 있지만, 보강 철물이 쓰인다는 설명도 있어서 ‘거의 쓰지 않는다’ 정도로 말하는 것이 안전합니다."],
+ ["왜 ‘청수’사인가요?","본당 아래 오토와 폭포의 맑은 물에서 따온 이름입니다."],
+ ["본존 관음을 볼 수 있나요?","본존 십일면천수관음은 비불이라 평소에는 공개하지 않는 것으로 알려져 있습니다."],
+ ["오토와 폭포 물을 마셔도 되나요?","국자로 한 줄기를 받아 마시는 것이 일반적입니다. 세 줄기를 모두 마시면 욕심이라는 말도 있습니다."]]},
+
+"三年坂・二年坂":{
+ script:[
+ "청수사에서 내려오는 이 길이 산넨자카와 니넨자카입니다. 돌계단과 기와지붕, 나무 격자창이 이어지는 이 거리는 에도 시대 참배객을 상대하던 상점가가 이어져 온 모습입니다.",
+ "일본은 건물 하나가 아니라 거리 전체를 보존하는 ‘전통적 건조물군 보존지구’ 제도를 1975년에 만들었습니다. 이 일대도 그런 보존 지구로 간판, 색, 높이를 규제하고 전선을 땅에 묻어 경관을 지키고 있습니다.",
+ "산넨자카에는 ‘여기서 넘어지면 3년 안에 불행이 온다’는 속설이 있어요. 순산을 기원하러 청수사 자안 관음을 찾던 길이라는 설명이 있고요. 돌계단이니 미끄러지지 않게 조심하세요.",
+ "골목 끝에서 오층탑이 보이면 야사카의 탑입니다. 사진 찍기 좋지만 길이 좁으니 오래 서 있지는 마세요."],
+ qa:[
+ ["왜 이름이 산넨자카인가요?","유래는 여러 설이 있습니다. 807~808년경 만들어졌다는 설, 순산(産寧)에서 왔다는 설이 있습니다."],
+ ["청수 도자기는 어떤 건가요?","청수사 일대에서 발전한 교토 도자기입니다. 가게에서 구경해 보세요."],
+ ["왜 건물들이 이렇게 비슷하죠?","보존 지구로 지정되어 외관 규정이 있기 때문입니다."]]},
+
+"耳塚":{
+ script:[
+ "이곳은 귀무덤입니다. 밝은 장소가 아니고 한국인으로서 마음이 무거운 곳이니, 먼저 잠시 조용히 해 주세요.",
+ "1592년에 시작된 임진왜란에서 일본군은 전공을 증명하기 위해 조선 사람의 코를 베어 소금과 식초에 절여 일본으로 보냈다고 전해집니다. 전사한 군인만이 아니라 민간인도 포함되었다고 하고, 히데요시는 이를 받고 수령증까지 발급했습니다.",
+ "1597년 히데요시의 명으로 교토에서 공양 법요가 열려 이 무덤이 만들어졌다고 합니다. 처음에는 코무덤이라 불렀는데 에도 시대 초에 ‘귀무덤’으로 부르게 되었다는 설이 있어요. 묻힌 수는 자료마다 다르지만 한국에서는 3만 8천 명 이상이라는 수치가 흔히 인용됩니다. 다만 이것은 일본군이 센 ‘전공’ 숫자라서 실제 희생자 수와 같지는 않을 수 있습니다.",
+ "일본에서는 이곳을 ‘적을 위로하는 공양’의 장소로 설명하기도 합니다. 한국에서는 전쟁의 참혹함과 백성의 희생을 기억하는 곳으로 받아들이고요. 같은 장소를 어떻게 다르게 기억하는지 생각해 보는 것도 오늘 탐방의 의미입니다.",
+ "이 무덤은 방광사 대불 가까이에 있고, 바로 옆에는 히데요시를 모신 도요쿠니 신사가 있습니다. 4일차에 보는 오사카성이 바로 히데요시의 본거지입니다. 잠시 묵념하고 이동하겠습니다."],
+ qa:[
+ ["왜 코를 베었나요?","전국 시대에는 전공을 증명하려고 적의 목을 바쳤는데, 조선에서는 운반이 어려워 코로 대신했다고 설명됩니다."],
+ ["정말 민간인도 포함되었나요?","그렇게 전해지고 연구자들도 지적합니다. 일본군이 전공 숫자를 늘리려 민간인의 코도 벴다는 설명이 있습니다."],
+ ["묻힌 수는 정확히 얼마인가요?","자료마다 다릅니다. 3만 8천 명 이상이라는 수치가 조중화 교수의 저서에서 알려졌고, 약 2만 개라는 설명도 있습니다."],
+ ["일본 사람들은 이곳을 어떻게 보나요?","공양탑이라는 설명이 있는 한편, 한국인 방문객에게는 침략의 상징으로 받아들여집니다. 양국의 기억 방식이 다릅니다."]]},
+
+"同志社大学":{
+ script:[
+ "여러분, 이곳은 도시샤대학입니다. 1875년 니지마 조가 세운 학교이고, 우리에게는 정지용과 윤동주가 공부한 곳으로 중요합니다.",
+ "정지용은 1923년 도시샤에 입학해 영문학을 공부했고 교토의 가모가와 강가에서 「압천」을 썼습니다. 그는 「향수」로 유명한 시인으로 1950년 한국전쟁 중 행방불명되어 오랫동안 이름이 금지되었다가 1988년 해금되었습니다.",
+ "윤동주는 1917년 북간도 명동촌에서 태어나 연희전문을 졸업하고 1942년 일본으로 유학을 왔습니다. 도쿄 릿쿄대를 거쳐 1942년 10월 도시샤 영문학과에 편입했습니다. 1943년 7월 독립운동 혐의, 즉 치안유지법 위반으로 체포되었고 1944년 징역 2년을 선고받아 1945년 2월 16일 후쿠오카 형무소에서 스물일곱의 나이로 숨졌습니다. 광복을 반년 앞둔 때였습니다.",
+ "그가 남긴 시들은 친구 정병욱이 보관해 해방 후 1948년에 유고시집 『하늘과 바람과 별과 시』로 나왔습니다. 시비의 서시는 ‘죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를’로 시작합니다. 시비는 해리스 이화학관 서쪽 가까이에 나란히 있다고 합니다. 시비 앞에서 한 번씩 서시를 읽어 보고 조용히 묵념하겠습니다."],
+ qa:[
+ ["윤동주는 왜 체포되었나요?","독립운동 혐의로 치안유지법 위반으로 체포되었습니다. 사촌 송몽규도 같은 혐의였습니다."],
+ ["윤동주가 왜 일본어 이름을 썼나요?","일본 유학을 위해 도항 증명서가 필요해 1942년 창씨개명을 신고했습니다. 이 사실은 그의 시 「참회록」과 함께 자주 이야기됩니다."],
+ ["시비는 어디 있나요?","교정 안에 있다고 도시샤 자료가 소개합니다. 가이드에게 정확한 위치를 확인하세요."],
+ ["정지용은 왜 유명한가요?","「향수」 「유리창」 「백록담」 등으로 한국 현대시의 대표 시인입니다."]]},
+
+"通天閣":{
+ script:[
+ "이 탑이 츠텐카쿠입니다. 1912년에 처음 세워졌을 때는 파리의 에펠탑을 본뜬 높이 약 64m의 탑이었고, 1943년 화재로 철거되었다가 지금의 탑은 1956년에 다시 세운 것입니다. 높이는 약 103m입니다.",
+ "신세카이는 1903년 박람회가 열린 땅에 1912년에 만든 신시가지입니다. 북쪽은 파리, 남쪽은 뉴욕 코니아일랜드를 본뜬 ‘새로운 세상’이었습니다.",
+ "이 탑의 마스코트는 빌리켄이라는 행운의 신입니다. 발바닥을 문지르면 복이 온다고 하고, 탑 조명 색으로 다음 날 날씨를 알려 줍니다. 오늘은 외관 위주로 보겠습니다."],
+ qa:[
+ ["탑에 올라가나요?","일정표에는 외관 관람이라고 되어 있습니다."],
+ ["왜 파리를 본땄나요?","당시 최신 서양 도시를 흉내 내 이국적인 풍경을 만들려는 시도였습니다."],
+ ["빌리켄은 어느 나라 신인가요?","1908년 미국 예술가가 디자인한 신으로 알려져 있고 일본에 들어와 인기를 끌었습니다."]]},
+
+"新世界":{
+ script:[
+ "신세카이는 ‘새로운 세계’라는 뜻입니다. 1903년 박람회가 열렸던 땅에 1912년 들어선 놀이공원과 상점가로, 지금은 오사카 서민 음식과 간판 문화로 유명합니다.",
+ "이곳의 대표 음식은 쿠시카츠라는 꼬치 튀김입니다. 소스는 가게 공용이라서 한 번 입에 댄 꼬치를 다시 소스에 담그면 안 됩니다. 이걸 ‘이중 담그기 금지’라고 해요.",
+ "다만 서민 동네의 분위기가 강하고 해가 진 뒤 골목은 혼자 다니면 불안할 수 있으니 일행과 함께 움직이세요."],
+ qa:[
+ ["쿠시카츠를 먹어도 되나요?","일정에는 석식이 현지식으로 되어 있으니 가이드 안내를 따르세요."],
+ ["안전한가요?","관광객이 많지만 밤 골목은 주의가 필요합니다. 소매치기와 인파에 주의하세요."]]},
+
+"北野異人館":{
+ script:[
+ "여기는 고베의 기타노 이진칸 거리입니다. ‘이진칸’은 외국인이 살던 집이라는 뜻입니다.",
+ "일본은 1858년 서양 열강과 통상조약을 맺었고, 고베는 1868년에 개항했습니다. 외국인은 거류지에서 무역을 했고, 이후 거류지 밖 기타노 언덕에도 집을 짓고 살았습니다. 거류지는 1899년 조약 개정으로 폐지되었습니다.",
+ "대표 건물인 풍향계의 집은 독일 무역상 토마스 저택으로 1909년경 지어졌고 1978년 중요문화재가 되었습니다. 지붕 위 닭 풍향계가 이름의 유래입니다. 1977~78년 NHK 드라마가 인기를 끌어 보존 운동이 시작되었다고 합니다.",
+ "한국에도 1876년 강화도 조약으로 개항장이 생겼고 일본과 청의 조계지가 들어왔습니다. 두 나라의 개항을 비교해 보면 좋겠습니다."],
+ qa:[
+ ["내부에 들어가나요?","관마다 입장료가 있고 일정에는 외관 중심으로 되어 있을 수 있습니다."],
+ ["왜 언덕에 지었나요?","항구와 바다 전망이 좋고 거류지 밖에서 살 수 있게 되었기 때문입니다."]]},
+
+"ハーバーランド":{
+ script:[
+ "여기는 고베 하버랜드입니다. 옛 국철 화물역 터를 재개발해 1992년 전면 개장한 항구 복합 지구입니다.",
+ "고베는 고대부터 항구였습니다. 12세기 타이라노 기요모리가 송과 무역을 위해 항구를 정비했고, 그 아들이 바로 같은 해 동대사를 불태운 시게히라입니다. 1868년 개항 이후 일본을 대표하는 무역항이 되었습니다.",
+ "1995년 1월 17일 한신·아와지 대지진으로 고베는 큰 피해를 입었고 약 6,400명이 사망했습니다. 가까운 메리켄 파크에는 부서진 부두 일부를 그대로 보존한 메모리얼 파크가 있습니다. 시간이 되면 찾아보세요.",
+ "바닷바람이 강하니 목도리와 장갑을 꼭 하세요."],
+ qa:[
+ ["지진 메모리얼은 하버랜드 안에 있나요?","메리켄 파크에 있으며 하버랜드에서 가까운 편입니다. 일정에 포함되는지는 가이드에게 확인하세요."],
+ ["언제 만들어졌나요?","1992년 9월 마을 개장, 10월 전면 개장으로 신문 보도에서 확인했습니다."]]},
+
+"モザイク":{
+ script:[
+ "모자이크는 하버랜드의 바다 쪽 상업 구역입니다. 바다를 바라보는 데크와 대관람차가 대표적입니다.",
+ "12월 말 일몰은 오후 5시 전후입니다. 해가 지기 전의 바다와 해가 진 뒤 야경을 모두 볼 수 있지만 바닷바람이 강합니다. 쇼핑과 식사는 집합 시간부터 확인하세요."],
+ qa:[
+ ["대관람차를 타나요?","별도 요금이며 일정에는 포함되어 있지 않습니다."],
+ ["기념품은 무엇이 좋나요?","고베 과자와 잡화가 있습니다. 면세는 같은 매장 5,000엔 이상 규정을 확인하세요."]]},
+
+"南京町":{
+ script:[
+ "난킨마치는 고베의 차이나타운입니다. 요코하마, 나가사키와 함께 일본 3대 차이나타운으로 꼽힙니다.",
+ "1868년 개항 후 광둥·푸젠 등에서 온 중국 상인들이 모여 살며 만들어졌다고 합니다. 일본과 조약을 맺지 않은 청나라 사람들은 거류지에 살지 못해 근처에 모였다는 설명이 일반적입니다.",
+ "동쪽 입구 장안문을 지나 중앙 광장의 정자까지 걷고, 부타망이나 만두를 맛보세요. 가게 앞에서 먹고 쓰레기는 가게에 돌려주세요. 인천 차이나타운도 1884년 청나라 조계지에서 시작했다는 점을 함께 떠올려 보세요."],
+ qa:[
+ ["난킨은 무슨 뜻인가요?","옛 일본에서 중국을 가리키던 말입니다. 땅콩을 난킨마메라고 부르는 것도 같습니다."],
+ ["꼭 먹어야 할 음식은?","부타망(돼지고기 찐빵)이 대표입니다. 줄이 길 수 있으니 시간을 보고 정하세요."]]},
+
+"道頓堀":{
+ script:[
+ "여러분, 도톤보리입니다. 오사카를 상징하는 번화가이고 강변에는 글리코 러닝맨과 게 간판이 있습니다.",
+ "도톤보리는 에도 시대 초 상인 도톤이 1612년경 운하를 파기 시작해 1615년경 완성된 것으로 전해집니다. 도톤이 오사카 전투 때 죽었다고도 하는데 공사는 이어져 강 이름이 그의 이름에서 나왔습니다.",
+ "에도 시대에는 강가에 가부키와 인형극 극장이 모여 있었고, 극장 앞에서 음식을 먹는 문화가 커졌습니다. 먹다가 재산을 탕진한다는 ‘구이다오레’라는 말도 여기서 나왔다고 합니다. 타코야키와 오코노미야키 같은 밀가루 음식은 ‘코나몬’이라고 하죠.",
+ "글리코 간판은 1935년에 처음 설치되었고 지금은 6대째입니다. 밤에는 사람이 정말 많으니 일행을 놓치지 않게 집합 장소를 정하고, 걸어 다니며 먹지는 마세요."],
+ qa:[
+ ["글리코 러닝맨은 언제부터 있었나요?","1935년에 처음 걸렸고 2014년 LED로 6대째가 되었습니다."],
+ ["왜 ‘구이다오레’라고 하나요?","먹다가 재산을 탕진한다는 뜻으로 오사카 사람들의 먹는 즐거움을 가리킵니다."],
+ ["야구 이야기를 들었는데요?","1985년 한신 타이거스 우승 때 팬들이 다리에서 강으로 뛰어든 일과 커널 샌더스 ‘저주’ 이야기가 유명합니다."]]},
+
+"心斎橋":{
+ script:[
+ "신사이바시는 오사카 상인의 쇼핑 거리입니다. 이름은 에도 시대 상인이 놓았다고 전해지는 다리에서 왔습니다.",
+ "오사카는 ‘천하의 부엌’이었습니다. 에도 시대 전국의 쌀과 물자가 모였고 1730년 도지마 쌀시장에서 쌀 증서 거래가 공인되었는데, 이것이 세계 최초의 선물 거래 중 하나라고 불립니다. 정치는 에도(도쿄)에서 했지만 돈의 흐름은 오사카가 쥐고 있었다고 말합니다.",
+ "쇼핑하실 분들은 면세 규정을 기억하세요. 같은 매장 같은 날 합계 5,000엔 이상이어야 하고, 자료에는 2026년 11월부터 결제 후 출국 시 반출 확인을 받으면 환급받는 방식이라고 되어 있습니다. 위탁할 면세품은 위탁 전에 세관 확인을 받으세요."],
+ qa:[
+ ["면세는 어떻게 받나요?","여권을 제시하고 규정에 맞게 구매한 뒤 출국 시 세관에서 반출 확인을 받는 방식입니다. 자세한 절차는 가이드와 안내문을 확인하세요."],
+ ["왜 오사카가 상업 도시인가요?","물길이 좋고 전국의 쌀과 물자가 모이는 항구 도시였기 때문입니다."]]},
+
+"大阪城":{
+ script:[
+ "여러분, 마지막 날 일정인 오사카성입니다. 이 성은 도요토미 히데요시가 1583년에 이시야마 혼간지 터에 쌓기 시작한 성입니다.",
+ "히데요시는 오와리의 낮은 신분에서 시작해 1585년 간파쿠가 되었고 1590년 일본 대부분을 통일했습니다. 1592년에는 ‘명나라 정복’을 내세워 조선을 침공했고 이것이 임진왜란입니다. 어제 본 귀무덤이 바로 이 전쟁의 흔적입니다.",
+ "히데요시가 1598년 죽고 1603년 에도 막부가 열렸습니다. 1615년 오사카 여름 전투에서 성이 함락되고 아들 히데요리가 자결하며 도요토미 가문이 끝났습니다. 도쿠가와 막부는 성을 다시 쌓았지만 1665년 천수각이 낙뢰로 불탔고, 지금의 천수각은 1931년 시민 기부로 복원한 것입니다.",
+ "성벽 석재 중에는 100톤이 넘는 거대한 타코이시가 있습니다. 서일본의 다이묘를 동원해 날라 왔다고 하는데 무게는 자료에 따라 약 108~130톤으로 다릅니다. 오늘은 외관을 보고 공항으로 가야 하니 시간을 확인하세요."],
+ qa:[
+ ["히데요시는 왜 조선을 침공했나요?","일본 통일 후 ‘명나라 정복’을 내세웠다고 하며 조선에 길을 빌려 달라 요구했다가 거절당했다는 설명이 일반적입니다. 학자마다 해석이 다릅니다."],
+ ["성 안에 들어가나요?","일정에는 외부 관람으로 되어 있고 연말연시 내부 운영은 현장 확인이 필요합니다."],
+ ["천수각은 원래 그대로인가요?","아닙니다. 1931년 시민 기부로 복원한 건물이고 이후 개수도 있었습니다."]]}
+};
+for(const k in GUIDE){EXTRA[k]=Object.assign(EXTRA[k]||{},GUIDE[k])}
+
+/* ===== 가이드 투어: 장면 데이터 ===== */
+const P=i=>({k:"p",i}),BIG=(n,s)=>({k:"big",n,s}),TL=i=>({k:"tl",i}),A=n=>({k:"a",n}),TWO=(a,b)=>({k:"two",a,b}),LIST=i=>({k:"ls",i}),MAP=c=>({k:"map",hi:c}),Q=t=>({k:"q",t});
+const TOURS={
+"DAY1":[
+ ["1일차 · 이동 중 이야기",MAP("nara"),["여러분 안녕하세요, 오늘부터 3박 4일 함께할 가이드입니다.","이번 여행은 구경보다 역사 탐방이에요. ‘어디가 예쁜가’보다 ‘여기서 무슨 일이 있었나’를 중심으로 이야기할게요."]],
+ ["나흘의 이야기를 한 줄로",TL([["710 나라","헤이조쿄 천도, 불교로 나라를 다스림"],["794 교토","헤이안쿄 천도"],["1583 오사카","히데요시가 오사카성 축성"],["1592","임진왜란"],["1868 고베","개항"],["1875 교토","도시샤 설립, 이후 한국 유학생들"]]),["고대 불교의 도시 나라, 천 년 수도 교토, 히데요시의 오사카, 개항의 도시 고베.","그리고 식민지 시기 한국 청년들이 공부한 교토까지, 이 순서로 걸어갑니다."]],
+ ["일본에서 지킬 매너",LIST(["좌측통행. 오사카 에스컬레이터는 보통 오른쪽에 서기","쓰레기는 가방에 넣어 숙소·가게에서 버리기","걸으며 먹지 않기, 대중교통에서 조용히","문제가 생기면 혼자 해결하지 말고 먼저 선생님께"]),["매너 몇 가지만 말씀드릴게요.","특히 마지막이 가장 중요합니다. 문제가 생기면 혼자 해결하지 말고 가장 먼저 선생님께 알려 주세요."]],
+ ["지금 가는 곳, 나라",BIG("710","일본이 당의 장안성을 본떠 헤이조쿄(나라)를 수도로 세운 해"),["오늘 가는 나라는 710년 일본의 수도가 된 곳이에요.","그보다 앞서 일본 불교는 백제를 거쳐 들어왔다고 설명됩니다. 그래서 나라의 큰 절들은 한반도와도 이어져 있어요."]],
+ ["오늘의 일정",LIST(["동대사 — 대불전","나라공원 — 사슴","오사카 호텔(칸데오 호텔 오사카 난바)로 이동 후 휴식","석식은 현지식"]),["오늘은 동대사와 나라공원을 보고 오사카 호텔로 갑니다.","일정은 항공과 현지 사정에 따라 조금 바뀔 수 있어요."]]],
+"DAY2":[
+ ["2일차 · 이동 중 이야기",MAP("kyoto"),["좋은 아침입니다. 오늘은 교토로 갑니다.","교토는 794년부터 천 년 가까이 일본의 수도였던 도시예요."]],
+ ["오늘의 순서",LIST(["청수사","산넨자카·니넨자카","귀무덤","도시샤대학","오사카로 이동 후 츠텐카쿠·신세카이"]),["청수사에서 시작해 골목을 내려오고, 귀무덤과 도시샤대학을 거쳐 오사카로 돌아옵니다."]],
+ ["마음의 준비",Q("오늘은 즐거운 곳과 마음이 무거운 곳이 함께 있습니다"),["오늘 가장 무거운 곳은 귀무덤과 도시샤입니다.","귀무덤은 임진왜란의 흔적이고, 도시샤는 윤동주가 공부한 학교예요. 사진보다 먼저 이야기를 듣고 가 주세요."]],
+ ["걷기 전에",LIST(["청수사는 오르막과 계단이 많아요. 편한 신발","겨울이라 일몰이 17시 전후로 이릅니다","인파가 많아요. 집합 장소와 시간 확인"]),["청수사는 인파가 많으니 일행을 놓치지 않게 집합 장소를 꼭 확인하세요."]]],
+"DAY3":[
+ ["3일차 · 이동 중 이야기",MAP("kobe"),["좋은 아침입니다. 오늘은 고베로 갑니다.","항구 도시로, 일본이 외국에 문을 연 이야기를 만날 거예요."]],
+ ["고베는 왜 특별한가",BIG("1868","고베항 개항"),["고베는 1868년에 개항했습니다.","일본은 1853년 페리의 내항 이후 문을 열기 시작했고, 1858년에 서양 5개국과 통상조약을 맺었어요."]],
+ ["오늘의 순서",LIST(["기타노 이진칸","하버랜드","모자이크","난킨마치","오사카로 이동 후 도톤보리","신사이바시"]),["고베에서 서양과 중국의 흔적을 보고, 저녁에는 오사카로 돌아와 상인 문화를 봅니다."]]],
+"DAY4":[
+ ["4일차 · 이동 중 이야기",MAP("osaka"),["마지막 날입니다. 호텔에서 체크아웃하고 오사카성을 외부에서 본 뒤 공항으로 갑니다."]],
+ ["짐 점검",LIST(["여권·항공권 확인","면세품은 위탁하기 전에 세관 반출 확인","남은 엔화 정리","보조배터리는 기내 휴대"]),["공항 가기 전에 한 번만 더 확인할게요. 면세품은 위탁 수하물에 넣기 전에 세관 확인을 받아야 해요."]],
+ ["오늘은 일본의 섣달그믐",TL([["12/31","오미소카(섣달그믐), 도시코시 소바를 먹음"],["자정 전후","절에서 제야의 종 108번"],["1/1~1/3","하쓰모데(새해 첫 참배)"]]),["오늘은 일본의 섣달그믐, 오미소카예요.","장수를 기원하며 도시코시 소바를 먹고, 절에서는 번뇌 108가지를 뜻하는 제야의 종을 108번 쳐요. 일본은 12월 29일부터 1월 3일까지 쉬는 곳이 많아 일정에 영향을 줄 수 있습니다."]]],
+"END":[
+ ["3박 4일 한눈에 정리",LIST(["나라 — 불교와 동아시아의 교류","교토 — 전쟁의 기억과 시인들","오사카 — 히데요시와 상인의 도시","고베 — 개항과 항구 도시"]),["나흘의 이야기를 정리해 볼게요.","나라에서는 불교와 동아시아의 교류, 교토에서는 전쟁의 기억과 시인들, 오사카에서는 히데요시와 상인의 도시, 고베에서는 개항을 봤습니다."]],
+ ["마무리",Q("역사는 장소에서 더 오래 기억됩니다"),["여러분이 오늘 본 장소들이 책 속 연도가 아니라 한 장면으로 남기를 바랍니다.","3박 4일 함께해 주셔서 고맙습니다. 조심히 돌아가세요."]]],
+
+"東大寺":[
+ ["동대사 도착",P(0),["자, 여기가 동대사입니다. 눈앞의 이 건물이 대불전이에요.","정면 폭이 약 57미터, 높이가 약 49미터로 세계 최대급 목조 건축입니다. 먼저 크기부터 느껴 보세요."]],
+ ["이 불상은 왜 만들어졌을까",TL([["735","천연두 대유행"],["740","반란, 잦은 천도"],["743","대불 조영 조칙"],["752","대불 개안 공양"]]),["735년 천연두가 크게 퍼져 정권 핵심 인물들이 죽었고 반란까지 일어났어요.","불안한 시대에 쇼무 천황은 불교의 힘으로 나라를 하나로 묶으려 했습니다. 743년에 조칙을 내렸고 752년에 개안 공양이 열렸어요."]],
+ ["조칙의 핵심은 ‘함께’",BIG("함께","천황의 권위만이 아니라 사람들의 협력(知識)으로"),["이 조칙에는 천황의 힘만이 아니라 뜻을 모은 사람들의 협력으로 만들자는 취지가 담겼다고 설명돼요.","거대한 불상은 나라 전체가 한마음이 되는 상징이었습니다."]],
+ ["두 번 불탄 대불전",TL([["1180","타이라 가문의 공격으로 소실"],["1567","전국 시대 전투로 소실"],["1709","지금의 대불전 완성"]]),["그런데 지금 건물은 그때 것이 아니에요. 두 번 불탔습니다.","1180년과 1567년이에요. 지금 건물은 1709년에 다시 지은 것입니다."]],
+ ["그림으로 보는 크기",A("daibutsu"),["그림으로 보면 이렇습니다. 창건 때는 정면이 11칸이었는데 지금은 7칸이에요.","줄어든 부분이 이만큼입니다. 그래도 세계 최대급이니, 처음 모습이 얼마나 컸을지 상상해 보세요."]],
+ ["노사나불 앞에서",P(1),["안에 들어가면 노사나불을 만납니다. 화엄 사상에서 온 세계를 빛으로 비추는 부처예요.","지금 보는 대불은 일부만 8세기 원형이고 나머지는 후대에 다시 만든 부분입니다. 대불 뒤 기둥 구멍도 찾아보세요. 대불의 콧구멍 크기라는 구멍이에요."]],
+ ["한국과 이어지는 이야기",LIST(["일본 불교는 백제를 거쳐 전해졌다고 설명됨","대불 주조를 이끈 구니나카노 기미마로는 백제계 도래인 후손이라는 전승","752년 신라 사절단이 방문","정창원에 신라 물품 구입 신청서가 남아 있다고 알려짐"]),["마지막으로 한국과 연결된 이야기예요.","동대사는 일본만의 절이 아니라 동아시아가 함께 만든 절입니다."]],
+ ["자유 관람 체크리스트",LIST(["남대문 금강역사상(아형·훔형)","대불전 입장(입장료 현장 확인)","대불 뒤 기둥 구멍","불상 앞에서는 사슴 먹이 금지"]),["자유 관람 때는 이것만 챙기세요. 시간을 확인하고 일행과 떨어지지 마세요."]]],
+
+"奈良公園":[
+ ["나라공원",P(0),["나라공원입니다. 보시다시피 사슴이 정말 많죠.","이 사슴들은 야생동물이면서 신의 사자입니다."]],
+ ["왜 신의 사자일까",Q("신이 흰 사슴을 타고 이 땅에 왔다"),["가스가타이샤의 신이 사슴을 타고 왔다는 전승 때문이에요.","에도 시대에는 사슴을 죽이면 무거운 벌을 받았다고 전해질 만큼 보호받았습니다."]],
+ ["풍경은 자연이 아니라 역사",BIG("1880","공원으로 지정된 해"),["이 풍경은 자연 그대로가 아니에요.","메이지 정부의 폐불훼석으로 고후쿠지 같은 사찰이 타격을 입으면서 1880년 이 일대가 공원이 됩니다."]],
+ ["사슴 먹이 주는 법",P(1),["사슴에게는 전용 센베이만 주세요. 한 번에 한 장씩, 다 줬으면 손바닥을 펴서 보여 주세요.","사슴은 물거나 들이받을 수 있습니다. 뒤에서 만지거나 새끼 곁에 가지 말고, 종이 포장은 먹지 않게 하세요."]]],
+
+"清水寺":[
+ ["청수사 도착",P(0),["청수사입니다. 이름의 ‘청수’는 맑은 물이라는 뜻이에요.","본당 아래 오토와 폭포의 물에서 온 이름입니다."]],
+ ["오래된 절, 다시 지은 본당",TL([["778","창건(전승)"],["794","교토로 천도"],["1633","지금의 본당 재건"]]),["778년에 시작되었다고 알려져 있고, 794년 수도가 교토로 오기 전부터 이 산기슭에서 관음을 모셨어요.","지금 본당은 1633년 도쿠가와 이에미쓰가 다시 지었습니다."]],
+ ["무대는 어떻게 서 있을까",A("stage"),["절벽 위에 느티나무 기둥을 세우고, 가로 보를 끼워 맞추고, 그 위에 마루를 얹는 가케즈쿠리 공법이에요.","흔히 못을 쓰지 않는다고 말하지만 보강 철물이 전혀 없는 건 아니라는 설명도 있습니다."]],
+ ["뛰어내린 사람들",BIG("234~235건","에도 시대 무대에서 뛰어내린 기록, 약 85% 생존"),["에도 시대 사람들은 소원을 빌며 이 무대에서 뛰어내렸어요. 기록이 234~235건이고 약 85%가 살아남았다고 전해집니다.","‘기요미즈 무대에서 뛰어내리는 셈’이라는 속담은 큰 결심을 한다는 뜻이에요. 물론 지금은 금지입니다."]],
+ ["이것만 해 보세요",LIST(["오토와 폭포 세 줄기 중 하나를 한 번만 마시기","지슈 신사는 인연의 신사","오쿠노인 쪽에서 무대 전체 올려다보기"]),["아래에는 오토와 폭포가 있어요. 세 줄기를 다 마시면 욕심이라는 말이 있으니 하나만요.","시간이 되면 무대 전체를 올려다볼 수 있는 자리에서 사진을 찍어 보세요."]]],
+
+"三年坂・二年坂":[
+ ["산넨자카",P(0),["청수사에서 내려오는 길 산넨자카입니다. 돌계단과 목조 상가가 이어지죠."]],
+ ["거리 전체를 보존한다",BIG("1975","전통적 건조물군 보존지구 제도가 생긴 해"),["일본은 건물 하나가 아니라 거리 전체를 보존하는 제도를 1975년에 만들었어요.","간판과 색, 높이를 규제하고 전선을 땅에 묻어서 이런 풍경을 지킵니다."]],
+ ["걸으면서 보세요",LIST(["산넨자카에서 넘어지면 3년 안에 불행이 온다는 속설. 천천히!","골목 끝의 오층탑은 야사카의 탑","청수 도자기, 야츠하시 구경","시식 쓰레기는 가게에"]),["산넨자카에는 넘어지면 3년 안에 불행이 온다는 속설이 있어요. 돌계단이니 천천히 걸으세요.","길이 좁으니 사진은 비켜서 찍고, 다음 장소는 마음이 무거운 곳이니 이동할 준비를 해 주세요."]]],
+
+"耳塚":[
+ ["귀무덤 앞에서",P(0),["여러분, 여기가 귀무덤입니다. 먼저 잠시 조용히 해 주세요.","한국 사람에게는 마음이 무거운 곳입니다."]],
+ ["임진왜란의 시간",TL([["1592","임진왜란 시작"],["1597","정유재란"],["1597.9","귀무덤 공양 법요"],["1598","히데요시 사망, 일본군 철수"]]),["시간부터 짚을게요. 1592년 임진왜란이 시작되고 1597년에 정유재란이 이어집니다.","같은 1597년 9월 이 무덤을 만들었다고 해요. 1598년 히데요시가 죽자 일본군이 철수합니다."]],
+ ["전공의 증거",Q("전공의 증거로 바친 것은 조선 사람들의 코였다"),["일본 무사들은 전공을 증명하려고 적의 목을 바쳤는데, 조선에서는 운반이 어려워 코를 소금과 식초에 절여 보냈다고 설명됩니다.","민간인도 포함되었다고 전해지고, 히데요시는 이를 받고 수령증까지 발급했습니다."]],
+ ["몇 명이 묻혔을까",BIG("3만 8천+","한국에서 흔히 인용되는 수치(자료마다 다름)"),["묻힌 수는 자료마다 달라요. 한국에서는 3만 8천 명 이상이라는 수치가 흔히 인용되고, 약 2만 개라는 설명도 있습니다.","다만 이건 일본군이 센 전공 숫자라서 실제 희생자 수와 같지 않을 수 있어요."]],
+ ["같은 장소, 다른 기억",TWO(["일본의 설명","적을 위로하는 공양탑이라는 설명도 있음"],["한국의 기억","침략의 참혹함과 백성의 희생을 기억하는 곳"]),["같은 장소를 두고 일본과 한국의 설명이 달라요.","어느 쪽이 옳은지 따지기 전에, 무엇이 있었는지 먼저 확인하고 추모의 예의를 지켜 주세요."]],
+ ["바로 옆의 장소들",LIST(["방광사 터 — 히데요시가 세운 대불","도요쿠니 신사 — 히데요시를 모신 신사","끌려간 도공들 — 일본 도자기 발전에 큰 영향, 이삼평은 아리타 자기의 시조로 알려짐"]),["바로 옆에는 히데요시가 세운 방광사 터와 그를 모신 도요쿠니 신사가 있어요.","전쟁에서 끌려간 도공들이 일본 도자기 발전에 큰 영향을 줬다는 사실도 함께 기억해 두세요."]],
+ ["묵념",Q("잠시 묵념하겠습니다"),["이제 잠시 눈을 감고 묵념하겠습니다.","묵념이 끝나면 조용히 이동할게요."]]],
+
+"同志社大学":[
+ ["도시샤대학",P(0),["도시샤대학입니다. 1875년 니지마 조가 세운 학교고, 우리에게는 정지용과 윤동주가 공부한 곳이에요."]],
+ ["두 시인의 시간",TL([["1923","정지용, 도시샤 입학"],["1942.10","윤동주, 도시샤 편입"],["1943.7","윤동주 체포"],["1945.2.16","윤동주, 후쿠오카 형무소에서 옥사"]]),["두 시인의 시간을 따라가 볼게요."]],
+ ["정지용",BIG("1988","정지용 작품 해금"),["정지용은 1923년 입학해 영문학을 공부했고, 교토의 압천 강가에서 「압천」을 썼습니다.","「향수」로 유명한 시인인데 1950년 한국전쟁 중 행방불명되어 오랫동안 이름이 금지되었다가 1988년 해금됐어요."]],
+ ["윤동주",BIG("27세","1945.2.16, 후쿠오카 형무소에서 숨진 나이"),["윤동주는 1917년 북간도 명동촌에서 태어났어요. 연희전문을 졸업하고 일본으로 유학해 도쿄 릿쿄대를 거쳐 1942년 10월 도시샤 영문학과에 편입합니다.","1943년 7월 독립운동 혐의로 치안유지법 위반으로 체포되고 1944년 징역 2년을 선고받아, 1945년 2월 16일 스물일곱에 숨졌어요. 광복을 반년 앞두고요."]],
+ ["서시",Q("죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를"),["그의 시는 친구 정병욱이 원고를 보관해 1948년 『하늘과 바람과 별과 시』로 나왔어요.","서시는 이렇게 시작합니다. 시비는 해리스 이화학관 서쪽 가까이에 있다고 도시샤 자료가 소개해요."]],
+ ["시비 앞에서",LIST(["서시를 한 번씩 읽고 묵념","연말 휴교라 출입이 제한될 수 있으니 안내에 따르기","학생들의 공간이니 조용히"]),["시비 앞에서 서시를 한 번씩 소리 내지 않고 읽어 주세요.","그리고 조용히 묵념하고 이동하겠습니다."]]],
+
+"通天閣":[
+ ["츠텐카쿠",P(0),["츠텐카쿠입니다. 오사카 남쪽 신세카이의 상징이에요."]],
+ ["두 번 세워진 탑",TL([["1912","에펠탑을 본뜬 약 64m 초대 탑"],["1943","화재 후 철거"],["1956","지금의 탑(약 103m)"]]),["처음엔 1912년에 에펠탑을 본뜬 약 64미터 탑으로 세워졌어요.","1943년 화재로 철거됐고 1956년에 지금 탑이 다시 섰습니다. 높이는 약 103미터예요."]],
+ ["이것만 찾아보세요",LIST(["행운의 신 빌리켄 — 발바닥을 문지르면 복","탑 조명 색은 내일 날씨(흰색 맑음, 주황 흐림, 파랑 비)","오늘은 외관 관람"]),["행운의 신 빌리켄을 찾아보세요. 탑 조명 색은 다음 날 날씨를 알려 줍니다.","오늘은 외관만 봅니다."]]],
+
+"新世界":[
+ ["신세카이",P(0),["신세카이는 ‘새로운 세계’라는 뜻이에요."]],
+ ["박람회가 열렸던 땅",TL([["1903","내국권업박람회"],["1912","신세카이 조성, 북쪽은 파리·남쪽은 뉴욕 코니아일랜드를 본뜸"]]),["1903년 박람회가 열렸던 땅에 1912년 신시가지가 만들어졌어요.","북쪽은 파리, 남쪽은 뉴욕 코니아일랜드를 본뜬 거리였죠."]],
+ ["먹을 때, 걸을 때",LIST(["쿠시카츠 소스는 공용 — 한 번 입에 댄 꼬치를 다시 담그지 않기(二度漬け禁止)","해가 진 뒤 좁은 골목은 일행과 함께","소매치기와 인파 주의"]),["쿠시카츠 소스는 가게 공용이라 한 번 입에 댄 꼬치를 다시 담그면 안 돼요.","서민 동네라 해가 진 뒤 골목은 혼자 다니지 마세요."]]],
+
+"北野異人館":[
+ ["기타노 이진칸",P(0),["고베 기타노 이진칸이에요. ‘이진칸’은 외국인이 살던 집이라는 뜻입니다."]],
+ ["일본은 어떻게 문을 열었나",TL([["1853","페리 내항"],["1858","서양 5개국과 통상조약"],["1868","고베 개항"],["1899","거류지 폐지"]]),["일본은 1853년 페리 내항 이후 1858년 서양 5개국과 통상조약을 맺었고 고베는 1868년에 개항합니다.","거류지는 1899년에 폐지돼요."]],
+ ["언덕 위 서양 집",P(0),["외국인들은 거류지 밖 기타노 언덕에도 집을 짓고 살았어요. 항구가 내려다보이는 곳이죠.","대표 건물 풍향계의 집은 독일 무역상 토마스의 저택으로 1909년경 지어졌고 1978년 중요문화재가 됐습니다."]],
+ ["한국의 개항과 비교",TWO(["일본 1868","서양에 문을 연 뒤 근대화를 서두름"],["한국 1876","강화도 조약으로 일본에 의해 개항"]),["한국은 1876년 강화도 조약으로 개항했어요.","두 나라의 개항 방식과 이후 흐름을 비교해 보세요."]]],
+
+"ハーバーランド":[
+ ["하버랜드",P(0),["하버랜드입니다. 옛 국철 화물역 터를 재개발해 1992년 전면 개장했어요."]],
+ ["고베 항구의 시간",TL([["1180","타이라노 기요모리, 고베(후쿠하라)로 천도 시도"],["1868","고베 개항"],["1982","화물역 폐지"],["1992","하버랜드 개장"]]),["고베 항구의 역사를 보면 12세기에 타이라노 기요모리가 이곳을 정비했고 1180년 후쿠하라로 도읍을 옮기려 했어요.","아까 동대사를 불태운 시게히라의 아버지예요. 1868년 개항 후 무역항이 됐고 1992년 하버랜드가 열렸습니다."]],
+ ["고베의 지진",BIG("1995.1.17","한신·아와지 대지진, 사망 약 6,400명"),["1995년 1월 17일 큰 지진이 고베를 덮쳤어요. 규모 7.3, 약 6,400명이 사망했습니다.","가까운 메리켄 파크에는 부서진 부두를 보존한 메모리얼 파크가 있어요."]]],
+
+"モザイク":[
+ ["모자이크",P(0),["모자이크입니다. 바다를 향한 데크와 대관람차가 상징이에요. 하버랜드와 함께 1992년 10월에 열렸습니다."]],
+ ["바다 앞에서",LIST(["12월 말 일몰은 오후 5시 전후","바닷바람이 매서우니 목도리·장갑","집합 시간과 장소 먼저 확인"]),["해 지기 전 바다와 해 진 뒤 야경을 모두 볼 수 있지만 바람이 매서워요.","쇼핑과 식사 전에 집합 시간부터 확인하세요."]]],
+
+"南京町":[
+ ["난킨마치",P(0),["난킨마치, 고베의 차이나타운이에요. 요코하마, 나가사키와 함께 일본 3대 차이나타운입니다."]],
+ ["차이나타운은 어떻게 생겼나",TL([["1868","고베 개항, 중국 상인들이 모여 살기 시작"],["1884","인천 청국조계지 시작"]]),["1868년 개항 후 중국 상인들이 모여 살면서 생겼다고 해요.","인천 차이나타운도 1884년 청나라 조계지에서 시작했죠. 개항 도시마다 비슷한 일이 있었습니다."]],
+ ["먹을 때 기억할 것",LIST(["‘난킨’은 옛 일본에서 중국을 가리키던 말","대표 음식은 부타망(돼지고기 찐빵)","가게 앞에서 먹고 쓰레기는 가게에"]),["대표 음식은 부타망이에요. 가게 앞에서 먹고 쓰레기는 가게에 돌려주세요."]]],
+
+"道頓堀":[
+ ["도톤보리",P(0),["도톤보리입니다. 글리코 러닝맨과 게 간판으로 유명한 오사카의 심장이에요."]],
+ ["운하와 극장의 시간",TL([["1612","상인 도톤이 운하 공사 시작"],["1615","오사카 전투, 운하 완성"],["1684","다케모토좌(분라쿠) 개장"],["1935","글리코 첫 간판"],["2014","6대 LED 간판"]]),["에도 시대 초 상인 도톤이 운하를 파기 시작했고, 도톤은 오사카 전투 때 죽었다고도 하지만 공사는 이어져 강 이름이 도톤의 이름에서 나왔어요.","글리코 간판은 1935년에 처음 걸렸고 지금은 6대째입니다."]],
+ ["먹다가 망한다?",BIG("구이다오레","먹다가 재산을 탕진한다는 오사카의 먹는 즐거움"),["에도 시대엔 강변에 가부키와 분라쿠 극장이 모였고, 극장 앞에서 먹는 문화가 커졌어요.","먹다가 재산을 탕진한다는 ‘구이다오레’라는 말이 여기서 나왔다고 합니다."]],
+ ["밤에 조심할 것",LIST(["밤엔 매우 혼잡. 집합 장소 정하기","걸어 다니며 먹지 않기","에비스바시 위에서 사진을 오래 찍지 않기"]),["밤엔 정말 붐벼요. 집합 장소를 정하고 일행을 놓치지 마세요.","걸어 다니며 먹지 않는 것도 잊지 마세요."]]],
+
+"心斎橋":[
+ ["신사이바시스지",P(0),["신사이바시스지, 오사카 상인의 쇼핑 거리예요. 약 580미터 아케이드가 이어집니다."]],
+ ["천하의 부엌",TL([["에도 시대","전국의 쌀과 물자가 모인 ‘천하의 부엌’"],["1730","도지마 쌀시장 공인"],["메이지·다이쇼","백화점이 들어선 유행의 중심"],["지금","드럭스토어·패션·기념품 거리"]]),["에도 시대 오사카는 ‘천하의 부엌’이었어요.","1730년 공인된 도지마 쌀시장에서는 쌀 증서 거래가 이뤄졌고, 세계 최초의 선물 거래 중 하나라고 불립니다. 정치는 에도, 돈은 오사카였던 셈이죠."]],
+ ["근대 건축도 올려다보세요",P(1),["다이마루 신사이바시점 본관 같은 근대 건축도 한 번 올려다보세요."]],
+ ["쇼핑 전에",LIST(["면세: 같은 매장·같은 날 세전 합계 5,000엔 이상","결제 후 출국 시 세관 반출 확인","위탁할 면세품은 위탁 전에 세관 확인","여권 지참"]),["쇼핑 전에 면세 규정부터 확인하세요. 자료에는 같은 매장 같은 날 합계 5,000엔 이상이고, 출국 시 세관 확인을 받는 방식이라고 되어 있어요."]]],
+
+"大阪城":[
+ ["오사카성",P(0),["마지막 일정, 오사카성입니다. 도요토미 히데요시가 1583년에 쌓기 시작한 성이에요."]],
+ ["히데요시의 길",TL([["1583","오사카성 축성 시작"],["1585","간파쿠가 됨"],["1590","일본 대부분 통일"],["1592","조선 침공(임진왜란)"]]),["히데요시는 낮은 신분에서 출발해 1585년 간파쿠가 되고 1590년 일본 대부분을 통일했어요.","그리고 1592년 ‘명나라 정복’을 내세워 조선을 침공합니다. 어제 본 귀무덤이 이 전쟁의 흔적이에요."]],
+ ["성의 몰락과 복원",TL([["1598","히데요시 사망"],["1603","에도 막부 시작"],["1615","오사카 여름 전투, 도요토미 가문 멸망"],["1665","낙뢰로 천수각 소실"],["1931","시민 기부로 천수각 복원"]]),["1598년 히데요시가 죽고 1603년 에도 막부가 열려요.","1615년 오사카 여름 전투에서 성이 함락되고 아들 히데요리가 자결하며 도요토미 가문이 끝납니다. 천수각은 1665년 낙뢰로 불탔고 1931년 시민 기부로 복원됐어요."]],
+ ["거대한 돌",BIG("108~130톤","타코이시 무게(자료마다 다름)"),["사쿠라몬 안쪽의 거대한 돌 타코이시를 찾아보세요.","무게는 자료에 따라 108~130톤으로 다릅니다. 석재마다 다이묘의 표식도 새겨져 있어요."]],
+ ["생각해 볼 질문",Q("임진왜란을 일으킨 인물의 본거지에 서 있다면, 이곳을 어떻게 바라볼까?"),["여러분은 어떻게 생각하세요?","정답은 없어요. 귀무덤에서 시작한 질문이 여기서 이어집니다."]],
+ ["공항 가기 전에",LIST(["오늘은 외부 관람","면세품은 위탁 전에 세관 확인","여권·항공권·짐 점검"]),["곧 공항으로 갑니다. 면세품은 위탁하기 전에 세관 확인을 잊지 마세요."]]]
+};
+
+/* ===== 가이드 투어: 애니메이션 시각물 ===== */
+const MAPPOS={airport:[110,232],osaka:[140,150],kyoto:[190,52],nara:[230,170],kobe:[60,118]};
+function mapSvg(hi){
+  const route={nara:["airport","nara"],kyoto:["osaka","kyoto"],kobe:["osaka","kobe"]}[hi];
+  const pt=k=>MAPPOS[k];
+  const line=route?`<line class="draw" x1="${pt(route[0])[0]}" y1="${pt(route[0])[1]}" x2="${pt(route[1])[0]}" y2="${pt(route[1])[1]}" stroke="#b3261e" stroke-width="3"/>`:"";
+  const node=(k,l,dx,dy)=>`<circle cx="${pt(k)[0]}" cy="${pt(k)[1]}" r="${k===hi?10:7}" fill="${k===hi?"#b3261e":"#23406b"}"/><text x="${pt(k)[0]+dx}" y="${pt(k)[1]+dy}" font-size="13" fill="#1d2433">${l}</text>`;
+  const ring=hi?`<circle class="pulse" cx="${pt(hi)[0]}" cy="${pt(hi)[1]}" r="12" fill="none" stroke="#b3261e" stroke-width="2"/>`:"";
+  return `<svg viewBox="0 0 340 270" style="width:100%;height:100%"><rect width="340" height="270" fill="#f7f9fb"/><polygon points="0,150 40,145 84,160 128,196 168,222 196,270 0,270" fill="#c9dae8"/><text x="18" y="252" font-size="12" fill="#23406b">오사카만</text>${line}${node("kyoto","교토",12,4)}${node("osaka","오사카",14,18)}${node("nara","나라",12,4)}${node("kobe","고베",-30,-12)}${node("airport","간사이공항",12,16)}${ring}</svg>`;
+}
+const ANIM={
+daibutsu:()=>{
+  const l11=Array.from({length:10},(_,i)=>`<line class="fd" style="animation-delay:${.5+i*.12}s" x1="${52+i*24}" y1="40" x2="${52+i*24}" y2="76" stroke="#1d2433"/>`).join("");
+  const l7=Array.from({length:6},(_,i)=>`<line class="fd" style="animation-delay:${3+i*.1}s" x1="${52+i*24}" y1="108" x2="${52+i*24}" y2="144" stroke="#1d2433"/>`).join("");
+  return `<svg viewBox="0 0 320 180" style="width:100%;height:100%"><rect width="320" height="180" fill="#f7f9fb"/>
+  <text class="fd" x="28" y="30" font-size="12" fill="#1d2433">창건 당시 · 정면 11칸</text>
+  <rect class="fd" x="28" y="40" width="264" height="36" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>${l11}
+  <text class="fd" style="animation-delay:2.6s" x="28" y="98" font-size="12" fill="#1d2433">1709년 재건 · 정면 7칸</text>
+  <rect class="fd" style="animation-delay:5s" x="196" y="108" width="96" height="36" fill="none" stroke="#b3261e" stroke-dasharray="4 3"/>
+  <rect class="fd" style="animation-delay:2.8s" x="28" y="108" width="168" height="36" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>${l7}
+  <text class="fd" style="animation-delay:5.3s" x="244" y="130" font-size="11" fill="#b3261e" text-anchor="middle">줄어든 부분</text></svg>`;},
+stage:()=>`<svg viewBox="0 0 320 200" style="width:100%;height:100%"><rect width="320" height="200" fill="#f7f9fb"/>
+  <polygon class="fd" points="0,200 0,70 96,70 106,110 118,200" fill="#cfd6df" stroke="#566074"/><text class="fd" x="12" y="120" font-size="11" fill="#1d2433">절벽</text>
+  <rect class="gr" style="animation-delay:.6s" x="118" y="74" width="8" height="120" fill="#1d2433"/><rect class="gr" style="animation-delay:.8s" x="162" y="74" width="8" height="120" fill="#1d2433"/>
+  <rect class="gr" style="animation-delay:1s" x="206" y="74" width="8" height="120" fill="#1d2433"/><rect class="gr" style="animation-delay:1.2s" x="250" y="74" width="8" height="120" fill="#1d2433"/>
+  <rect class="fd" style="animation-delay:1.8s" x="126" y="176" width="84" height="16" rx="3" fill="#f7f9fb"/><text class="fd" style="animation-delay:1.8s" x="132" y="188" font-size="11" fill="#1d2433">느티나무 기둥</text>
+  <rect class="sx" style="animation-delay:2.4s" x="116" y="110" width="144" height="5" fill="#b3261e"/><rect class="sx" style="animation-delay:2.8s" x="116" y="150" width="144" height="5" fill="#b3261e"/>
+  <text class="fd" style="animation-delay:3.2s" x="264" y="134" font-size="11" fill="#b3261e">가로 보</text>
+  <rect class="sx" style="animation-delay:3.8s" x="70" y="66" width="200" height="8" fill="#23406b"/><text class="fd" style="animation-delay:4.4s" x="150" y="60" font-size="11" fill="#23406b">무대 마루</text>
+  <polygon class="fd" style="animation-delay:4.8s" points="6,30 96,30 110,50 0,50" fill="#b3261e" opacity=".85"/><text class="fd" style="animation-delay:4.8s" x="12" y="46" font-size="11" fill="#fff">본당</text>
+  <line x1="0" y1="194" x2="320" y2="194" stroke="#566074"/></svg>`
+};
+
+/* ===== 가이드 투어: 플레이어 ===== */
+const TOUR={q:[],qi:0,sc:[],si:0,tts:false,ja:null};
+const REDUCE=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function tourName(k){if(/^DAY\d$/.test(k))return k.slice(3)+"일차 이동 중 이야기";if(k==="END")return "3박 4일 마무리";const s=SITES.find(x=>x.ja===k);return s?s.name:k}
+function dayQueue(n){const d=DAYS[n-1];const keys=["DAY"+n];d.steps.forEach(s=>{if(s.ja&&TOURS[s.ja])keys.push(s.ja)});if(n===4)keys.push("END");return keys}
+let tourFocus=null;
+function startTour(keys){tourFocus=document.activeElement;TOUR.q=keys;TOUR.qi=0;loadTour();$("#tour").classList.add("on");document.body.style.overflow="hidden";$("#tNext").focus()}
+function loadTour(){const k=TOUR.q[TOUR.qi];TOUR.ja=k;TOUR.sc=(TOURS[k]||[]).slice();
+  const last=TOUR.qi>=TOUR.q.length-1;
+  TOUR.sc.push(["다음",{k:"next",last},[]]);TOUR.si=0;renderScene()}
+function closeTour(){$("#tour").classList.remove("on");syncInert();document.body.style.overflow=$("#sheet").classList.contains("on")?"hidden":"";if(tourFocus&&document.contains(tourFocus))tourFocus.focus();if(window.speechSynthesis)speechSynthesis.cancel()}
+function visHtml(v){
+  const ph=()=>{const L=(typeof PHOTOS!=="undefined"&&PHOTOS[TOUR.ja])||[];return L};
+  if(v.k==="p"){const p=ph()[v.i];return p?`<div class="kb"><img src="photos/${p.f}.jpg" alt="${p.c}" width="800" height="533"><span class="cap">${p.c} · ${p.by}, ${p.lic}</span></div>`:`<div class="q"><span>${tourName(TOUR.ja)}</span></div>`}
+  if(v.k==="big"){const num=/^\d+$/.test(v.n);return `<div class="big"><b ${num?`data-n="${v.n}"`:""}>${v.n}</b><span>${v.s}</span></div>`}
+  if(v.k==="tl")return `<ol class="tv">${v.i.map((t,i)=>`<li style="animation-delay:${i*.9}s"><b>${t[0]}</b><span>${t[1]}</span></li>`).join("")}</ol>`;
+  if(v.k==="ls")return `<ul class="lv">${v.i.map((t,i)=>`<li style="animation-delay:${i*.7}s">${t}</li>`).join("")}</ul>`;
+  if(v.k==="q")return `<div class="q"><span>${v.t}</span></div>`;
+  if(v.k==="two")return `<div class="two"><div style="animation-delay:.2s"><b>${v.a[0]}</b><span>${v.a[1]}</span></div><div style="animation-delay:1.2s"><b>${v.b[0]}</b><span>${v.b[1]}</span></div></div>`;
+  if(v.k==="a")return ANIM[v.n]();
+  if(v.k==="map")return mapSvg(v.hi);
+  if(v.k==="next"){const nx=TOUR.q[TOUR.qi+1];return v.last?`<div class="q"><span>투어가 끝났습니다</span></div>`:`<div class="q"><span>다음 이야기<br><small>${tourName(nx)}</small></span></div>`}
+  return "";
+}
+let ttsTimer=null;
+function renderScene(){
+  const sc=TOUR.sc[TOUR.si];const total=TOUR.sc.length;
+  const isEnd=sc[1].k==="next";
+  $("#tTitle").textContent=tourName(TOUR.ja);
+  $("#tStage").innerHTML=visHtml(sc[1]);
+  const say=isEnd?(sc[1].last?["수고하셨습니다. 이 가이드는 여기까지예요."]:["여기까지가 이 장소의 이야기입니다.","준비가 되면 다음 이야기로 넘어갈게요."]):sc[2];
+  $("#tSay").innerHTML=`<div class="ttl">${isEnd?"":sc[0]}</div>`+say.map((p,i)=>`<p style="animation-delay:${i*1.1}s">${p}</p>`).join("");
+  $("#tSay").scrollTop=0;
+  $("#tCount").textContent=`${TOUR.si+1} / ${total}`;
+  $("#tPrev").disabled=TOUR.si===0&&TOUR.qi===0;
+  $("#tNext").textContent=isEnd?(sc[1].last?"닫기":"다음 이야기"):"다음";
+  $("#tBar").style.transform=`scaleX(${(TOUR.si+1)/total})`;
+  const b=$("#tStage .big b[data-n]");if(b&&!REDUCE){const n=+b.dataset.n,s=n>1000?n-40:0,t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1000);b.textContent=Math.round(s+(n-s)*p);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+  speakScene(say);
+}
+function speakScene(say){
+  if(!window.speechSynthesis)return;speechSynthesis.cancel();clearTimeout(ttsTimer);
+  if(!TOUR.tts)return;
+  const u=new SpeechSynthesisUtterance(say.join(" ").replace(/<[^>]+>/g,""));u.lang="ko-KR";u.rate=.95;
+  u.onend=()=>{if(TOUR.tts&&$("#tour").classList.contains("on"))ttsTimer=setTimeout(()=>tourNext(true),900)};
+  speechSynthesis.speak(u);
+}
+function tourNext(auto){
+  const sc=TOUR.sc[TOUR.si];
+  if(sc[1].k==="next"){
+    if(sc[1].last){if(!auto)closeTour();return}
+    TOUR.qi++;loadTour();return}
+  TOUR.si++;renderScene();
+}
+function tourPrev(){
+  if(TOUR.si>0){TOUR.si--;renderScene();return}
+  if(TOUR.qi>0){TOUR.qi--;loadTour();TOUR.si=TOUR.sc.length-2;renderScene()}
+}
+document.addEventListener("DOMContentLoaded",()=>{});
+
+const $=s=>document.querySelector(s);
+const el=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* nav */
+const TABS=[["plan","일정","M4 5h16M4 12h16M4 19h10"],["sites","탐방지","M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"],["sos","연락","M5 4h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 14l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"],
+ ["talk","말하기","M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"],["prep","준비","M5 12l5 5L20 7"],["info","정보","M12 8v.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"]];
+const nav=$("#nav");
+TABS.forEach(([id,label,path],i)=>{
+  const b=el(`<button role="tab" aria-selected="${i===0}" data-id="${id}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg>${label}</button>`);
+  b.onclick=()=>go(id);nav.append(b)});
+function go(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
+  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===id));
+  scrollTo(0,0);try{localStorage.setItem("tab",id)}catch(e){}}
+
+/* big screen */
+/* 열린 겹창 뒤쪽 조작 차단(포커스 트랩) */
+function syncInert(){
+  const on=id=>$(id).classList.contains("on");
+  const top=on("#big")?"#big":on("#tour")?"#tour":on("#sheet")?"#sheet":null;
+  ["header","main","#nav","#sheet","#tour","#big"].forEach(sel=>{const e=$(sel);if(e)e.inert=!!top&&("#"+e.id)!==top&&sel!==top});
+}
+["#sheet","#tour","#big"].forEach(id=>new MutationObserver(syncInert).observe($(id),{attributes:true,attributeFilter:["class"]}));
+let bigFocus=null;
+function showBig(jp,ko){const j=$("#bigJp");j.textContent=jp;$("#bigKo").textContent=ko||"";
+  const n=[...jp].length;j.style.fontSize=Math.max(32,Math.min(120,Math.floor((innerWidth-40)/Math.max(n,2)*.92)))+"px";
+  bigFocus=document.activeElement;$("#big").classList.add("on");$("#bigClose").focus()}
+$("#bigClose").onclick=()=>{$("#big").classList.remove("on");syncInert();if(bigFocus)bigFocus.focus()};
+
+/* plan */
+let cur=0;
+const now=new Date();
+if(now.getFullYear()===2026&&now.getMonth()===11&&now.getDate()>=28&&now.getDate()<=31)cur=now.getDate()-28;
+function renderDay(){
+  const d=DAYS[cur];
+  document.querySelectorAll("#dayTabs button").forEach((b,i)=>b.setAttribute("aria-selected",i===cur));
+  $("#dayView").innerHTML=`
+   <div class="dayhead"><div class="seal">DAY<b>${d.n}</b></div><div><h2>${d.title}</h2><p class="muted">${d.date} · ${d.area}</p></div></div>
+   <div class="meals">${d.meals.map(m=>`<span>${m}</span>`).join("")}</div>
+   ${d.hotel?`<div class="hotel">숙소 · ${d.hotel}</div>`:""}
+   <button class="cta" id="dayTour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>이 날 가이드 투어 시작<small>장면마다 가이드가 설명해 줍니다</small></span></button>
+   <ol class="tl">${d.steps.map((s,i)=>`<li class="${s.spot?"spot":""}">
+     ${s.t?`<div class="t">${s.t}</div>`:""}
+     <div><span class="n">${esc(s.n)}</span>${s.ja?`<span class="ja">${s.ja}</span>`:""}</div>
+     ${s.d?`<div class="d">${esc(s.d)}</div>`:""}
+     ${s.ja?`<div class="acts"><button class="show solid tour" data-ja="${s.ja}">가이드와 함께 듣기</button><button class="show more" data-ja="${s.ja}">역사 읽기</button><button class="show" data-i="${i}">일본어로 보여주기</button></div>`:""}</li>`).join("")}</ol>`;
+  $("#dayView").querySelectorAll(".show[data-i]").forEach(b=>b.onclick=()=>{const s=d.steps[b.dataset.i];showBig(s.ja,s.n)});
+  $("#dayView").querySelectorAll(".more").forEach(b=>b.onclick=()=>openSite(b.dataset.ja));
+  $("#dayView").querySelectorAll(".tour").forEach(b=>b.onclick=()=>startTour([b.dataset.ja]));
+  $("#dayTour").onclick=()=>startTour(dayQueue(d.n));
+}
+DAYS.forEach((d,i)=>{const b=el(`<button role="tab"><b>${d.n}일</b>${d.date.split(" ")[0]}</button>`);b.onclick=()=>{cur=i;renderDay()};$("#dayTabs").append(b)});
+renderDay();
+
+/* sites */
+function dayOf(ja){const d=DAYS.find(d=>d.steps.some(s=>s.ja===ja));return d?`${d.n}일차 ${d.date}`:""}
+let lastFocus=null;
+function openSite(ja){
+  const s=SITES.find(x=>x.ja===ja);if(!s)return;
+  const x=EXTRA[ja]||{};
+  lastFocus=document.activeElement;
+  $("#sheetTitle").textContent=`${s.city} · ${dayOf(ja)}`;
+  $("#sheetBody").innerHTML=`
+   <h2>${s.name}<span class="ja">${s.ja}</span></h2>
+   <p class="lead">${s.lead}</p>
+   <button class="show solid" id="shTour" style="margin:0 0 8px">이 장소 가이드 투어 듣기</button>
+   ${(typeof PHOTOS!=="undefined"&&PHOTOS[ja])?PHOTOS[ja].map(p=>`<figure class="ph"><img src="photos/${p.f}.jpg" alt="${p.c}" width="800" height="533" loading="lazy" decoding="async"><figcaption>${p.c} · 사진 ${p.by}, ${p.lic}, Wikimedia Commons</figcaption></figure>`).join(""):""}
+   <div class="card"><dl class="facts">${s.facts.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join("")}</dl></div>
+   ${x.script?`<h3>가이드 멘트 (그대로 읽어 주세요)</h3><div class="card script">${x.script.map(p=>`<p>${p}</p>`).join("")}</div>`:""}
+   <h3>역사</h3>${s.history.map(p=>`<p class="hist">${p}</p>`).join("")}
+   ${FIGS[ja]?`<figure>${FIGS[ja]}<figcaption>${FIGCAP[ja]||""}</figcaption></figure>`:""}
+   ${x.bg?`<h3>배경지식</h3>${x.bg.map(b=>`<h4>${b[0]}</h4><p class="hist">${b[1]}</p>`).join("")}`:""}
+   <h3>현장 체크포인트</h3><ul>${x.look?x.look.map(l=>`<li><b>${l[0]}</b> — ${l[1]}</li>`).join(""):s.see.map(t=>`<li>${t}</li>`).join("")}</ul>
+   ${x.terms?`<h3>용어 풀이</h3><dl class="terms">${x.terms.map(t=>`<dt>${t[0]}</dt><dd>${t[1]}</dd>`).join("")}</dl>`:""}
+   ${x.link?`<h3>한국·동아시아와 이어 보기</h3><p class="hist">${x.link}</p>`:""}
+   <h3>알아두면 좋은 점</h3><ul>${s.tips.map(t=>`<li>${t}</li>`).join("")}</ul>
+   ${x.qa?`<h3>예상 질문과 답</h3>${x.qa.map(q=>`<details class="qa"><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join("")}`:""}
+   <h3>생각해 볼 질문</h3><div class="card q">${s.ask}</div>
+   ${s.note?`<p class="muted">※ ${s.note}</p>`:""}
+   <button class="show solid" id="shJa">일본어로 보여주기</button>`;
+  $("#shJa").onclick=()=>showBig(s.ja,s.name);
+  $("#shTour").onclick=()=>startTour([ja]);
+  $("#sheet").classList.add("on");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";
+  $("#sheetClose").focus();
+}
+function closeSite(){$("#sheet").classList.remove("on");syncInert();document.body.style.overflow="";if(lastFocus)lastFocus.focus()}
+$("#sheetClose").onclick=closeSite;
+addEventListener("keydown",e=>{
+  const tourOn=$("#tour").classList.contains("on");
+  if(e.key==="Escape"){if($("#big").classList.contains("on"))$("#bigClose").click();else if(tourOn)closeTour();else closeSite()}
+  if(tourOn&&e.key==="ArrowRight")tourNext();if(tourOn&&e.key==="ArrowLeft")tourPrev();
+});
+$("#tNext").onclick=()=>tourNext();$("#tPrev").onclick=tourPrev;$("#tClose").onclick=closeTour;
+(function(){const b=$("#tTts");if(!window.speechSynthesis){b.style.display="none";return}
+  try{TOUR.tts=localStorage.getItem("tts")==="1"}catch(e){}
+  const sync=()=>{b.textContent=TOUR.tts?"읽어주기 켜짐":"읽어주기 꺼짐";b.setAttribute("aria-pressed",TOUR.tts)};sync();
+  b.onclick=()=>{TOUR.tts=!TOUR.tts;try{localStorage.setItem("tts",TOUR.tts?"1":"0")}catch(e){}sync();
+    if(TOUR.tts){const sc=TOUR.sc[TOUR.si];speakScene(sc[1].k==="next"?[]:sc[2])}else{speechSynthesis.cancel();clearTimeout(ttsTimer)}}})();
+(function(){
+  const order=["나라","교토","오사카","고베"];let h="";
+  order.forEach(c=>{
+    h+=`<div class="city">${c}</div>`;
+    SITES.filter(s=>s.city===c).forEach(s=>{h+=`<button class="site" data-ja="${s.ja}"><span class="day">${dayOf(s.ja)}</span><div><b>${s.name}</b><span class="ja">${s.ja}</span></div><p>${s.lead}</p></button>`});
+  });
+  $("#siteList").innerHTML=h;
+  $("#siteList").querySelectorAll(".site").forEach(b=>b.onclick=()=>openSite(b.dataset.ja));
+  $("#tlist").innerHTML=TIMELINE.map(t=>`<dt>${t[0]}</dt><dd>${t[1]}</dd>`).join("");
+  $("#basics").innerHTML=BASICS.map((b,i)=>`<details class="basic" ${i===0?"open":""}><summary>${b[0]}</summary><div style="padding:0 16px 14px">${b[1]}</div></details>`).join("");
+})();
+
+/* contacts */
+$("#contacts").innerHTML=CONTACTS.map(([w,tel,disp])=>`<div class="contact"><div><div class="who">${w}</div><div class="num">${disp}</div></div>${tel?`<a class="call" href="tel:${tel}">전화</a>`:""}</div>`).join("");
+$("#emerg").innerHTML=EMERG.map((e,i)=>`<button class="ph" data-i="${i}"><div class="ko">${e[0]}</div><div class="jp">${e[1]}</div></button>`).join("");
+document.querySelectorAll("#emerg .ph").forEach(b=>b.onclick=()=>{const e=EMERG[b.dataset.i];showBig(e[1],e[0])});
+
+/* talk */
+$("#phrases").innerHTML=PHRASES.map((p,i)=>`<button class="ph" data-i="${i}"><div class="ko">${p[0]}</div><div class="ro">${p[1]}</div><div class="jp">${p[2]}</div></button>`).join("");
+document.querySelectorAll("#phrases .ph").forEach(b=>b.onclick=()=>{const p=PHRASES[b.dataset.i];showBig(p[2],p[0])});
+$("#nums").innerHTML=NUMS.map(n=>`<div><b>${n[0]}</b>${n[1]}</div>`).join("");
+$("#pron").innerHTML=PRON.map(p=>`<dt>${p[0]}</dt><dd>${p[1]}</dd>`).join("");
+
+/* checklist */
+let saved={};try{saved=JSON.parse(localStorage.getItem("chk")||"{}")}catch(e){}
+$("#checks").innerHTML=CHECK.map((c,i)=>`<label class="chk"><input type="checkbox" data-i="${i}" ${saved[i]?"checked":""}><div><b>${c[0]}</b><span class="${c[2]?"warn":""}">${c[1]}</span></div></label>`).join("");
+function prog(){const n=document.querySelectorAll("#checks input:checked").length;$("#prog").textContent=`${n} / ${CHECK.length} 완료`}
+document.querySelectorAll("#checks input").forEach(i=>i.onchange=()=>{saved[i.dataset.i]=i.checked;try{localStorage.setItem("chk",JSON.stringify(saved))}catch(e){}prog()});
+prog();
+
+if(typeof PHOTOS!=="undefined"){
+  $("#credits").innerHTML=`<p class="credit">모든 사진은 Wikimedia Commons의 자유 이용 사진입니다. 작가와 라이선스를 표기합니다(CC0=저작권 포기, CC BY·CC BY-SA=출처 표기 필요).</p>`+
+   Object.values(PHOTOS).flat().map(p=>`<p class="credit">${p.c} — ${p.by}, ${p.lic}</p>`).join("");
+}
+/* restore tab, offline */
+try{const t=localStorage.getItem("tab");if(t&&document.getElementById("s-"+t))go(t)}catch(e){}
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+const off=()=>{$("#off").textContent=navigator.onLine?"":"오프라인 모드 · 저장된 내용으로 열려 있어요"};
+addEventListener("online",off);addEventListener("offline",off);off();
+</script>
+</body>
+</html>
