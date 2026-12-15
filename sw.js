@@ -1,4 +1,4 @@
-const V="kansai-guide-v6";
+const V="kansai-guide-v9";
 const PH=["todaiji1","todaiji2","narapark2","senbei","kiyomizu","sannenzaka","mimizuka","doshisha","tsutenkaku","shinsekai","kitano","harborland","mosaic","nankin","dotonbori","shinsaibashi2","daimaru","osakajo"].map(n=>"./photos/"+n+".jpg");
 const FILES=["./","./index.html","./manifest.webmanifest","./photos-data.js","./icon.png",...PH];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()});
