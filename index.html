@@ -362,6 +362,7 @@ details.qa p{font-size:15px;line-height:1.75}
 <!-- 정보 -->
 <section id="s-info">
   <h2>알아둘 것</h2>
+  <div class="card" id="offCard" aria-live="polite"><b id="offTitle">오프라인 저장 확인 중…</b><p id="offSub" style="margin:4px 0 0;font-size:13px;color:var(--sub)"></p><button class="show" id="offFill" hidden style="margin-top:10px">지금 다시 저장</button></div>
   <details open><summary>면세·세관</summary><ul>
     <li>구매일로부터 <b>90일 이내</b> 출국 시 세관에서 반출 확인을 받으면 환급됩니다.</li>
     <li>같은 매장, 같은 날 세전 합계 <b>5,000엔 이상</b>이어야 합니다.</li>
@@ -1609,6 +1610,24 @@ if(typeof PHOTOS!=="undefined"){
 /* restore tab, offline */
 try{const t=localStorage.getItem("tab");if(t&&document.getElementById("s-"+t))go(t)}catch(e){}
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+const OFF_N=23;
+async function offCheck(){
+  const t=$("#offTitle"),s=$("#offSub"),b=$("#offFill");
+  if(!("serviceWorker"in navigator)||!window.caches||!location.protocol.startsWith("http")){t.textContent="이 화면에서는 오프라인 저장을 쓸 수 없어요";s.textContent="홈 화면에 추가한 주소(https)에서 열어 주세요. 사생활 보호 모드에서는 저장되지 않습니다.";return}
+  try{
+    const k=(await caches.keys()).filter(x=>x.startsWith("kansai-guide-"));
+    let n=0;if(k.length){n=(await (await caches.open(k[k.length-1])).keys()).length}
+    if(n>=OFF_N){t.textContent="오프라인 준비 완료 ("+n+"/"+OFF_N+")";s.textContent="비행기 모드로 열어도 사진과 가이드 투어가 나옵니다.";b.hidden=true}
+    else{t.textContent="오프라인 저장 "+n+"/"+OFF_N+" · 아직 준비 중";s.textContent="인터넷이 되는 곳에서 잠시 기다린 뒤 아래 버튼을 눌러 주세요.";b.hidden=false}
+  }catch(e){t.textContent="오프라인 저장 상태를 확인하지 못했어요";s.textContent="인터넷이 되는 곳에서 앱을 다시 열어 주세요.";b.hidden=false}
+}
+$("#offFill").onclick=async()=>{
+  const b=$("#offFill");b.disabled=true;b.textContent="저장 중…";
+  try{const r=await navigator.serviceWorker.ready;(r.active||navigator.serviceWorker.controller).postMessage("fill")}catch(e){}
+  setTimeout(()=>{b.disabled=false;b.textContent="지금 다시 저장";offCheck()},4000);
+};
+if("serviceWorker"in navigator){navigator.serviceWorker.addEventListener("message",offCheck);navigator.serviceWorker.ready.then(()=>setTimeout(offCheck,1500)).catch(()=>{})}
+offCheck();setInterval(offCheck,15000);
 const off=()=>{$("#off").textContent=navigator.onLine?"":"오프라인 모드 · 저장된 내용으로 열려 있어요"};
 addEventListener("online",off);addEventListener("offline",off);off();
 </script>
