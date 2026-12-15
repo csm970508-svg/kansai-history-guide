@@ -1,4 +1,4 @@
-const V="kansai-guide-v12";
+const V="kansai-guide-v13";
 const PH=["todaiji1","todaiji2","narapark2","senbei","kiyomizu","sannenzaka","mimizuka","doshisha","tsutenkaku","shinsekai","kitano","harborland","mosaic","nankin","dotonbori","shinsaibashi2","daimaru","osakajo"].map(n=>"./photos/"+n+".jpg");
 const FILES=["./","./index.html","./manifest.webmanifest","./photos-data.js","./icon.png",...PH];
 // 파일 하나가 실패해도 나머지는 저장한다
