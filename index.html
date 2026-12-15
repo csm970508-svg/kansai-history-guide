@@ -1610,13 +1610,13 @@ if(typeof PHOTOS!=="undefined"){
 /* restore tab, offline */
 try{const t=localStorage.getItem("tab");if(t&&document.getElementById("s-"+t))go(t)}catch(e){}
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-const OFF_N=23;
+const OFF_F=["./","./index.html","./manifest.webmanifest","./photos-data.js","./icon.png",...["todaiji1","todaiji2","narapark2","senbei","kiyomizu","sannenzaka","mimizuka","doshisha","tsutenkaku","shinsekai","kitano","harborland","mosaic","nankin","dotonbori","shinsaibashi2","daimaru","osakajo"].map(n=>"./photos/"+n+".jpg")],OFF_N=OFF_F.length;
 async function offCheck(){
   const t=$("#offTitle"),s=$("#offSub"),b=$("#offFill");
   if(!("serviceWorker"in navigator)||!window.caches||!location.protocol.startsWith("http")){t.textContent="이 화면에서는 오프라인 저장을 쓸 수 없어요";s.textContent="홈 화면에 추가한 주소(https)에서 열어 주세요. 사생활 보호 모드에서는 저장되지 않습니다.";return}
   try{
     const k=(await caches.keys()).filter(x=>x.startsWith("kansai-guide-"));
-    let n=0;if(k.length){n=(await (await caches.open(k[k.length-1])).keys()).length}
+    let n=0;if(k.length){const c=await caches.open(k[k.length-1]);n=(await Promise.all(OFF_F.map(f=>c.match(f)))).filter(Boolean).length}
     if(n>=OFF_N){t.textContent="오프라인 준비 완료 ("+n+"/"+OFF_N+")";s.textContent="비행기 모드로 열어도 사진과 가이드 투어가 나옵니다.";b.hidden=true}
     else{t.textContent="오프라인 저장 "+n+"/"+OFF_N+" · 아직 준비 중";s.textContent="인터넷이 되는 곳에서 잠시 기다린 뒤 아래 버튼을 눌러 주세요.";b.hidden=false}
   }catch(e){t.textContent="오프라인 저장 상태를 확인하지 못했어요";s.textContent="인터넷이 되는 곳에서 앱을 다시 열어 주세요.";b.hidden=false}
